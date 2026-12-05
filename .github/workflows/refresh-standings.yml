@@ -1,0 +1,44 @@
+name: Refresh standings
+
+# The site reads standings, matchups and records from data/*.json, which
+# scripts/snapshot.ts pulls from Sleeper at build time — so without a deploy
+# the site freezes at whatever week it was last built. Every morning this
+# re-runs the snapshot and, only if Sleeper's numbers changed, commits the
+# data; that push is what makes Vercel rebuild and publish it.
+on:
+  schedule:
+    - cron: "30 12 * * *" # 7:30 AM Eastern (8:30 AM during daylight time), after Monday night is final
+  workflow_dispatch: # "Run workflow" button to refresh right now
+
+permissions:
+  contents: write
+
+concurrency: refresh-standings
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run snapshot
+
+      - name: Commit if Sleeper's numbers changed
+        run: |
+          if git diff --quiet -- data/; then
+            echo "Standings unchanged — nothing to deploy."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git commit -m "Refresh standings from Sleeper"
+          git push
