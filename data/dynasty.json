@@ -3555,45 +3555,32 @@
       "leagueType": "dynasty",
       "season": "2026",
       "leagueId": "1312926332845293568",
-      "status": "pre_draft",
+      "status": "in_season",
       "teams": [
-        {
-          "rosterId": 1,
-          "ownerId": "864678198129098752",
-          "teamName": "RoseGoes",
-          "displayName": "RoseGoes",
-          "avatar": "70e8b61946fb41e01f76320615455b28",
-          "wins": 0,
-          "losses": 0,
-          "ties": 0,
-          "pointsFor": 0,
-          "pointsAgainst": 0,
-          "finish": null
-        },
-        {
-          "rosterId": 2,
-          "ownerId": "743220491350892544",
-          "teamName": "celmo",
-          "displayName": "celmo",
-          "avatar": "b319fdf8b7b5b0359d3c78622ba4d70c",
-          "wins": 0,
-          "losses": 0,
-          "ties": 0,
-          "pointsFor": 0,
-          "pointsAgainst": 0,
-          "finish": null
-        },
         {
           "rosterId": 3,
           "ownerId": "1129453687258169344",
           "teamName": "Nobie",
           "displayName": "brownkiwi11",
           "avatar": "8eb8f8bf999945d523f2c4033f70473e",
-          "wins": 0,
-          "losses": 0,
+          "wins": 9,
+          "losses": 3,
           "ties": 0,
-          "pointsFor": 0,
-          "pointsAgainst": 0,
+          "pointsFor": 1620.8,
+          "pointsAgainst": 1334.72,
+          "finish": null
+        },
+        {
+          "rosterId": 2,
+          "ownerId": "743220491350892544",
+          "teamName": "The Best to Never Do It",
+          "displayName": "celmo",
+          "avatar": "b319fdf8b7b5b0359d3c78622ba4d70c",
+          "wins": 8,
+          "losses": 4,
+          "ties": 0,
+          "pointsFor": 1567.06,
+          "pointsAgainst": 1414.54,
           "finish": null
         },
         {
@@ -3602,11 +3589,24 @@
           "teamName": "ikkim12",
           "displayName": "ikkim12",
           "avatar": "f0edbf4278f53f9425db175073df6584",
-          "wins": 0,
-          "losses": 0,
+          "wins": 8,
+          "losses": 4,
           "ties": 0,
-          "pointsFor": 0,
-          "pointsAgainst": 0,
+          "pointsFor": 1507.96,
+          "pointsAgainst": 1310.38,
+          "finish": null
+        },
+        {
+          "rosterId": 8,
+          "ownerId": "1127811306347683840",
+          "teamName": "Dedito",
+          "displayName": "justindiazc",
+          "avatar": "dce06d151d41e39af80c35541913fcc7",
+          "wins": 7,
+          "losses": 5,
+          "ties": 0,
+          "pointsFor": 1572.58,
+          "pointsAgainst": 1290.3,
           "finish": null
         },
         {
@@ -3615,50 +3615,11 @@
           "teamName": "Injury Reserve Champ",
           "displayName": "binhnguyent9",
           "avatar": "15d7cf259bc30eab8f6120f45f652fb6",
-          "wins": 0,
-          "losses": 0,
+          "wins": 7,
+          "losses": 5,
           "ties": 0,
-          "pointsFor": 0,
-          "pointsAgainst": 0,
-          "finish": null
-        },
-        {
-          "rosterId": 6,
-          "ownerId": "1134614168889393152",
-          "teamName": "JSPChen94",
-          "displayName": "JSPChen94",
-          "avatar": "bec18dd896a3c41199eb0e4e8dd853bc",
-          "wins": 0,
-          "losses": 0,
-          "ties": 0,
-          "pointsFor": 0,
-          "pointsAgainst": 0,
-          "finish": null
-        },
-        {
-          "rosterId": 7,
-          "ownerId": "1135402914639687680",
-          "teamName": "Tush Push Merchants",
-          "displayName": "mater508",
-          "avatar": "4f4090e5e9c3941414db40a871e3e909",
-          "wins": 0,
-          "losses": 0,
-          "ties": 0,
-          "pointsFor": 0,
-          "pointsAgainst": 0,
-          "finish": null
-        },
-        {
-          "rosterId": 8,
-          "ownerId": "1127811306347683840",
-          "teamName": "Dedito",
-          "displayName": "justindiazc",
-          "avatar": "15d7cf259bc30eab8f6120f45f652fb6",
-          "wins": 0,
-          "losses": 0,
-          "ties": 0,
-          "pointsFor": 0,
-          "pointsAgainst": 0,
+          "pointsFor": 1441.7,
+          "pointsAgainst": 1546.38,
           "finish": null
         },
         {
@@ -3667,11 +3628,37 @@
           "teamName": "kharlm",
           "displayName": "kharlm",
           "avatar": "8eb8f8bf999945d523f2c4033f70473e",
-          "wins": 0,
-          "losses": 0,
+          "wins": 6,
+          "losses": 6,
           "ties": 0,
-          "pointsFor": 0,
-          "pointsAgainst": 0,
+          "pointsFor": 1462.68,
+          "pointsAgainst": 1411.2,
+          "finish": null
+        },
+        {
+          "rosterId": 6,
+          "ownerId": "1134614168889393152",
+          "teamName": "JSPChen94",
+          "displayName": "JSPChen94",
+          "avatar": "bec18dd896a3c41199eb0e4e8dd853bc",
+          "wins": 6,
+          "losses": 6,
+          "ties": 0,
+          "pointsFor": 1410.66,
+          "pointsAgainst": 1482.3,
+          "finish": null
+        },
+        {
+          "rosterId": 1,
+          "ownerId": "864678198129098752",
+          "teamName": "RoseGoes",
+          "displayName": "RoseGoes",
+          "avatar": "70e8b61946fb41e01f76320615455b28",
+          "wins": 4,
+          "losses": 8,
+          "ties": 0,
+          "pointsFor": 1248.52,
+          "pointsAgainst": 1408.6,
           "finish": null
         },
         {
@@ -3680,11 +3667,24 @@
           "teamName": "Messi561Mamba",
           "displayName": "Messi561Mamba",
           "avatar": "329fbf803af6e9f734b80b978cf344ae",
-          "wins": 0,
-          "losses": 0,
+          "wins": 3,
+          "losses": 9,
           "ties": 0,
-          "pointsFor": 0,
-          "pointsAgainst": 0,
+          "pointsFor": 1226.9,
+          "pointsAgainst": 1496.88,
+          "finish": null
+        },
+        {
+          "rosterId": 7,
+          "ownerId": "1135402914639687680",
+          "teamName": "Tush Push Merchants",
+          "displayName": "mater508",
+          "avatar": "4f4090e5e9c3941414db40a871e3e909",
+          "wins": 2,
+          "losses": 10,
+          "ties": 0,
+          "pointsFor": 1209.28,
+          "pointsAgainst": 1572.84,
           "finish": null
         }
       ],
@@ -3692,8 +3692,8 @@
         {
           "round": 1,
           "matchId": 1,
-          "team1RosterId": 10,
-          "team2RosterId": 7,
+          "team1RosterId": 3,
+          "team2RosterId": 8,
           "winnerRosterId": null,
           "loserRosterId": null,
           "placement": null
@@ -3701,8 +3701,8 @@
         {
           "round": 1,
           "matchId": 2,
-          "team1RosterId": 6,
-          "team2RosterId": 9,
+          "team1RosterId": 2,
+          "team2RosterId": 4,
           "winnerRosterId": null,
           "loserRosterId": null,
           "placement": null
@@ -3730,7 +3730,7 @@
         {
           "round": 1,
           "matchId": 1,
-          "team1RosterId": 4,
+          "team1RosterId": 5,
           "team2RosterId": 1,
           "winnerRosterId": null,
           "loserRosterId": null,
@@ -3739,8 +3739,8 @@
         {
           "round": 1,
           "matchId": 2,
-          "team1RosterId": 5,
-          "team2RosterId": 3,
+          "team1RosterId": 9,
+          "team2RosterId": 6,
           "winnerRosterId": null,
           "loserRosterId": null,
           "placement": null
@@ -3767,7 +3767,7 @@
       "draft": {
         "draftId": "1312926332887236608",
         "type": "linear",
-        "rounds": 0,
+        "rounds": 3,
         "draftOrder": {
           "1127811306347683840": 10,
           "1129453687258169344": 1,
@@ -3780,7 +3780,308 @@
           "864678198129098752": 9,
           "868173817279877120": 3
         },
-        "picks": []
+        "picks": [
+          {
+            "round": 1,
+            "pickNo": 1,
+            "draftSlot": 1,
+            "rosterId": 3,
+            "playerName": "Jeremiyah Love",
+            "position": "RB",
+            "nflTeam": "ARI",
+            "amount": null
+          },
+          {
+            "round": 1,
+            "pickNo": 2,
+            "draftSlot": 2,
+            "rosterId": 10,
+            "playerName": "Jadarian Price",
+            "position": "RB",
+            "nflTeam": "SEA",
+            "amount": null
+          },
+          {
+            "round": 1,
+            "pickNo": 3,
+            "draftSlot": 3,
+            "rosterId": 5,
+            "playerName": "Carnell Tate",
+            "position": "WR",
+            "nflTeam": "TEN",
+            "amount": null
+          },
+          {
+            "round": 1,
+            "pickNo": 4,
+            "draftSlot": 4,
+            "rosterId": 7,
+            "playerName": "Makai Lemon",
+            "position": "WR",
+            "nflTeam": "PHI",
+            "amount": null
+          },
+          {
+            "round": 1,
+            "pickNo": 5,
+            "draftSlot": 5,
+            "rosterId": 6,
+            "playerName": "Jordyn Tyson",
+            "position": "WR",
+            "nflTeam": "NO",
+            "amount": null
+          },
+          {
+            "round": 1,
+            "pickNo": 6,
+            "draftSlot": 6,
+            "rosterId": 3,
+            "playerName": "KC Concepcion",
+            "position": "WR",
+            "nflTeam": "CLE",
+            "amount": null
+          },
+          {
+            "round": 1,
+            "pickNo": 7,
+            "draftSlot": 7,
+            "rosterId": 4,
+            "playerName": "De'Zhaun Stribling",
+            "position": "WR",
+            "nflTeam": "SF",
+            "amount": null
+          },
+          {
+            "round": 1,
+            "pickNo": 8,
+            "draftSlot": 8,
+            "rosterId": 2,
+            "playerName": "Fernando Mendoza",
+            "position": "QB",
+            "nflTeam": "LV",
+            "amount": null
+          },
+          {
+            "round": 1,
+            "pickNo": 9,
+            "draftSlot": 9,
+            "rosterId": 1,
+            "playerName": "Omar Cooper",
+            "position": "WR",
+            "nflTeam": "NYJ",
+            "amount": null
+          },
+          {
+            "round": 1,
+            "pickNo": 10,
+            "draftSlot": 10,
+            "rosterId": 8,
+            "playerName": "Kenyon Sadiq",
+            "position": "TE",
+            "nflTeam": "NYJ",
+            "amount": null
+          },
+          {
+            "round": 2,
+            "pickNo": 11,
+            "draftSlot": 1,
+            "rosterId": 6,
+            "playerName": "Kaelon Black",
+            "position": "RB",
+            "nflTeam": "SF",
+            "amount": null
+          },
+          {
+            "round": 2,
+            "pickNo": 12,
+            "draftSlot": 2,
+            "rosterId": 10,
+            "playerName": "Jonah Coleman",
+            "position": "RB",
+            "nflTeam": "DEN",
+            "amount": null
+          },
+          {
+            "round": 2,
+            "pickNo": 13,
+            "draftSlot": 3,
+            "rosterId": 9,
+            "playerName": "Nicholas Singleton",
+            "position": "RB",
+            "nflTeam": "TEN",
+            "amount": null
+          },
+          {
+            "round": 2,
+            "pickNo": 14,
+            "draftSlot": 4,
+            "rosterId": 7,
+            "playerName": "Chris Bell",
+            "position": "WR",
+            "nflTeam": "MIA",
+            "amount": null
+          },
+          {
+            "round": 2,
+            "pickNo": 15,
+            "draftSlot": 5,
+            "rosterId": 6,
+            "playerName": "Denzel Boston",
+            "position": "WR",
+            "nflTeam": "CLE",
+            "amount": null
+          },
+          {
+            "round": 2,
+            "pickNo": 16,
+            "draftSlot": 6,
+            "rosterId": 3,
+            "playerName": "Antonio Williams",
+            "position": "WR",
+            "nflTeam": "WAS",
+            "amount": null
+          },
+          {
+            "round": 2,
+            "pickNo": 17,
+            "draftSlot": 7,
+            "rosterId": 4,
+            "playerName": "Germie Bernard",
+            "position": "WR",
+            "nflTeam": "PIT",
+            "amount": null
+          },
+          {
+            "round": 2,
+            "pickNo": 18,
+            "draftSlot": 8,
+            "rosterId": 2,
+            "playerName": "Ja'Kobi Lane",
+            "position": "WR",
+            "nflTeam": "BAL",
+            "amount": null
+          },
+          {
+            "round": 2,
+            "pickNo": 19,
+            "draftSlot": 9,
+            "rosterId": 3,
+            "playerName": "Cyrus Allen",
+            "position": "WR",
+            "nflTeam": "KC",
+            "amount": null
+          },
+          {
+            "round": 2,
+            "pickNo": 20,
+            "draftSlot": 10,
+            "rosterId": 8,
+            "playerName": "Mike Washington",
+            "position": "RB",
+            "nflTeam": "LV",
+            "amount": null
+          },
+          {
+            "round": 3,
+            "pickNo": 21,
+            "draftSlot": 1,
+            "rosterId": 3,
+            "playerName": "Caleb Douglas",
+            "position": "WR",
+            "nflTeam": "MIA",
+            "amount": null
+          },
+          {
+            "round": 3,
+            "pickNo": 22,
+            "draftSlot": 2,
+            "rosterId": 10,
+            "playerName": "Eli Stowers",
+            "position": "TE",
+            "nflTeam": "PHI",
+            "amount": null
+          },
+          {
+            "round": 3,
+            "pickNo": 23,
+            "draftSlot": 3,
+            "rosterId": 9,
+            "playerName": "Malachi Fields",
+            "position": "WR",
+            "nflTeam": "NYG",
+            "amount": null
+          },
+          {
+            "round": 3,
+            "pickNo": 24,
+            "draftSlot": 4,
+            "rosterId": 7,
+            "playerName": "Ty Simpson",
+            "position": "QB",
+            "nflTeam": "LAR",
+            "amount": null
+          },
+          {
+            "round": 3,
+            "pickNo": 25,
+            "draftSlot": 5,
+            "rosterId": 6,
+            "playerName": "Oscar Delp",
+            "position": "TE",
+            "nflTeam": "NO",
+            "amount": null
+          },
+          {
+            "round": 3,
+            "pickNo": 26,
+            "draftSlot": 6,
+            "rosterId": 5,
+            "playerName": "Emmett Johnson",
+            "position": "RB",
+            "nflTeam": "KC",
+            "amount": null
+          },
+          {
+            "round": 3,
+            "pickNo": 27,
+            "draftSlot": 7,
+            "rosterId": 4,
+            "playerName": "Max Klare",
+            "position": "TE",
+            "nflTeam": "LAR",
+            "amount": null
+          },
+          {
+            "round": 3,
+            "pickNo": 28,
+            "draftSlot": 8,
+            "rosterId": 2,
+            "playerName": "J'Mari Taylor",
+            "position": "RB",
+            "nflTeam": "JAX",
+            "amount": null
+          },
+          {
+            "round": 3,
+            "pickNo": 29,
+            "draftSlot": 9,
+            "rosterId": 1,
+            "playerName": "Zachariah Branch",
+            "position": "WR",
+            "nflTeam": "ATL",
+            "amount": null
+          },
+          {
+            "round": 3,
+            "pickNo": 30,
+            "draftSlot": 10,
+            "rosterId": 8,
+            "playerName": "Drew Allar",
+            "position": "QB",
+            "nflTeam": "PIT",
+            "amount": null
+          }
+        ]
       },
       "weeklyMatchups": []
     }
