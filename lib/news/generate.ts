@@ -28,9 +28,11 @@ const SYSTEM_PROMPT =
 async function writeBlurbs(activity: LeagueActivity): Promise<NewsBlurb[]> {
   const response = await client.messages.create({
     model: "claude-haiku-5-5",
-    // ~22 blurbs is ~900 tokens of output, and thinking draws from the same
-    // budget — 1024 risked truncating a busy week mid-list.
-    max_tokens: 4096,
+    // A ceiling, not a cost: billing is for tokens actually written. The list
+    // grows all season (every trade plus last week's scores) and thinking
+    // draws from the same budget — 4096 truncated a December run mid-list,
+    // which throws the whole reply away and empties the ticker.
+    max_tokens: 16000,
     output_config: {
       effort: "low",
       format: {
