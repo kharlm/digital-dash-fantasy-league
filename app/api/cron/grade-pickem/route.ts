@@ -8,8 +8,8 @@ import { gradeDueProps, recheckRecentResults } from "@/lib/pickem/grade";
  * only happens once a prop's NFL week is completely final, and re-running is
  * harmless, so a daily schedule just means results land the first morning
  * they can — normally Tuesday, after Monday Night Football. The same run
- * re-checks recent results for NFL stat corrections, then emails the admins
- * about anything that happened.
+ * re-checks recent results for NFL stat corrections, and emails the admins
+ * only if a correction changed a result or something failed.
  *
  * Vercel sends `Authorization: Bearer $CRON_SECRET`. Without the secret
  * configured this refuses in production (fails closed) rather than letting
@@ -31,7 +31,6 @@ export async function GET(request: Request) {
   let alert;
   try {
     alert = await alertAdmins({
-      graded: outcomes.flatMap((o) => (o.status === "graded" ? [o.propId] : [])),
       corrections: recheck.corrections,
       errors: [
         ...outcomes.flatMap((o) => (o.status === "error" ? [{ week: o.week, reason: o.reason }] : [])),

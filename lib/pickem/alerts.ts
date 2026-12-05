@@ -1,12 +1,12 @@
 import "server-only";
 
-import { eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { manager, prop, user, vote, type PropResult } from "@/lib/db/schema";
 import { sendEmail } from "@/lib/email";
 
-import { adminAlertEmail, type CorrectionAlert, type ErrorAlert, type GradedAlert } from "./alert-text";
+import { adminAlertEmail, type CorrectionAlert, type ErrorAlert } from "./alert-text";
 import type { Correction } from "./grade";
 import { recapShareUrl } from "./share";
 
@@ -39,32 +39,14 @@ async function adminEmails(): Promise<string[]> {
 }
 
 /**
- * Emails the admins about one run of the daily grading job: weeks it graded,
- * stat corrections that changed a result, and anything that failed. Sends
- * nothing on a quiet day.
+ * Emails the admins when a run of the daily grading job needs a human: a stat
+ * correction changed a result, or grading failed. Normal grading sends
+ * nothing.
  */
 export async function alertAdmins(run: {
-  graded: number[]; // prop ids graded this run
   corrections: Correction[];
   errors: { week: number; reason: string }[];
 }) {
-  const gradedProps = run.graded.length ? await db.select().from(prop).where(inArray(prop.id, run.graded)) : [];
-
-  const graded: GradedAlert[] = await Promise.all(
-    gradedProps.map(async (p) => {
-      const votes = await votesWithNames(p.id);
-      return {
-        week: p.week,
-        question: p.question,
-        outcome: outcomeLabel(p, p.result!),
-        winners: paid(votes, p.result!),
-        voters: votes.length,
-        payoutCents: p.payoutCents,
-        recapUrl: recapShareUrl(p),
-      };
-    }),
-  );
-
   const corrections: CorrectionAlert[] = await Promise.all(
     run.corrections.map(async ({ prop: p, before, after }) => {
       const votes = await votesWithNames(p.id);
@@ -84,7 +66,7 @@ export async function alertAdmins(run: {
   );
 
   const errors: ErrorAlert[] = run.errors;
-  const email = adminAlertEmail({ graded, corrections, errors });
+  const email = adminAlertEmail({ corrections, errors });
   if (!email) return { sent: false as const };
 
   const to = await adminEmails();
