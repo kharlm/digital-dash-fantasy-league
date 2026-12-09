@@ -5,8 +5,8 @@ import { and, eq, gte, lte } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { ledgerEntry, prop, vote, type PropResult } from "@/lib/db/schema";
 
-import { decideResult } from "./decide";
-import { getRedraftScores } from "./matchups";
+import { decidePlayoffs, decideResult } from "./decide";
+import { getRedraftPlayoffField, getRedraftScores } from "./matchups";
 import { isNflWeekFinal } from "./schedule";
 
 type Prop = typeof prop.$inferSelect;
@@ -49,12 +49,22 @@ export type GradeOutcome =
 
 /**
  * Grades one prop from Sleeper's final scores, once every NFL game that week
- * is over. `force` re-grades a prop that's already graded (an override with
- * fresh scores after a stat correction).
+ * is over — or, for a playoffs prop, from Sleeper's playoff bracket once the
+ * regular season is fully scored. `force` re-grades a prop that's already
+ * graded (an override with fresh scores after a stat correction).
  */
 export async function gradeFromScores(p: Prop, { force = false } = {}): Promise<GradeOutcome> {
   if (p.status === "void") return { status: "skipped", reason: "prop is void" };
   if (p.status === "graded" && !force) return { status: "skipped", reason: "already graded" };
+
+  if (p.type === "makes_playoffs") {
+    const field = await getRedraftPlayoffField();
+    if (!field) return { status: "not-final" };
+    const result = decidePlayoffs(p, field);
+    await applyResult(p, result);
+    return { status: "graded", result };
+  }
+
   if (!(await isNflWeekFinal(p.season, p.week))) return { status: "not-final" };
 
   const result = decideResult(p, await getRedraftScores(p.week));

@@ -7,13 +7,14 @@ import { manager, prop, user, vote, type PropResult } from "@/lib/db/schema";
 import { sendEmail } from "@/lib/email";
 
 import { adminAlertEmail, type CorrectionAlert, type ErrorAlert } from "./alert-text";
+import { pushReason, upperFirst } from "./format";
 import type { Correction } from "./grade";
 import { recapShareUrl } from "./share";
 
 type Prop = typeof prop.$inferSelect;
 
 function outcomeLabel(p: Prop, r: PropResult): string {
-  if (r.push) return "Landed exactly on the line — every voter wins";
+  if (r.push) return `${upperFirst(pushReason(p.type))} — every voter wins`;
   return r.winningOptions.map((k) => p.options.find((o) => o.key === k)?.label ?? k).join(" / ");
 }
 

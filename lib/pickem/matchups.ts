@@ -1,9 +1,9 @@
 import "server-only";
 
 import { LEAGUES } from "@/config/leagues";
-import { getMatchups, getRosters, getUsers } from "@/lib/sleeper/client";
+import { getLeague, getMatchups, getRosters, getUsers, getWinnersBracket } from "@/lib/sleeper/client";
 import { teamNameFor } from "@/lib/sleeper/team-names";
-import type { SleeperMatchup } from "@/lib/sleeper/types";
+import type { SleeperBracketMatch, SleeperMatchup } from "@/lib/sleeper/types";
 
 export type PickemTeam = { rosterId: number; ownerId: string | null; teamName: string };
 export type PickemMatchup = { matchupId: number; a: PickemTeam; b: PickemTeam };
@@ -51,4 +51,34 @@ export async function getRedraftMatchups(week: number): Promise<PickemMatchup[]>
 export async function getRedraftScores(week: number): Promise<Map<number, number>> {
   const matchups = await getMatchups(LEAGUES.redraft.leagueId, week);
   return new Map(matchups.map((m) => [m.roster_id, m.points]));
+}
+
+/**
+ * Every team seeded into the winners bracket: a slot filled directly rather
+ * than "winner of match N" — round-1 teams, plus any bye teams waiting in
+ * round 2.
+ */
+export function bracketEntrants(bracket: SleeperBracketMatch[]): Set<number> {
+  const ids = new Set<number>();
+  for (const m of bracket) {
+    if (typeof m.t1 === "number" && !m.t1_from) ids.add(m.t1);
+    if (typeof m.t2 === "number" && !m.t2_from) ids.add(m.t2);
+  }
+  return ids;
+}
+
+/**
+ * The redraft playoff teams, or null until the regular season is fully
+ * scored. Sleeper fills its bracket from the live standings all season long,
+ * so it only counts once its last scored week reaches the week before the
+ * playoffs.
+ */
+export async function getRedraftPlayoffField(): Promise<Set<number> | null> {
+  const leagueId = LEAGUES.redraft.leagueId;
+  const league = await getLeague(leagueId);
+  const playoffWeekStart = Number(league.settings.playoff_week_start);
+  const lastScored = Number(league.settings.last_scored_leg);
+  if (!(playoffWeekStart > 0) || !(lastScored >= playoffWeekStart - 1)) return null;
+  const field = bracketEntrants(await getWinnersBracket(leagueId));
+  return field.size > 0 ? field : null;
 }

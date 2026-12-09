@@ -14,7 +14,7 @@ import { draftAnnouncement, draftRecap } from "@/lib/pickem/share";
 
 export type CreatePropState = { error?: string; created?: boolean };
 
-const PROP_TYPES: PropType[] = ["spread", "straight_up", "team_total", "league_total", "top_scorer"];
+const PROP_TYPES: PropType[] = ["spread", "straight_up", "team_total", "league_total", "top_scorer", "makes_playoffs"];
 
 function dollarsToCents(value: FormDataEntryValue | null): number | null {
   const n = Number(value);
@@ -81,6 +81,12 @@ export async function createProp(_prev: CreatePropState, formData: FormData): Pr
     case "top_scorer":
       input = { type, teams: [...teams.values()] };
       break;
+    case "makes_playoffs": {
+      const picked = [...new Set(formData.getAll("teams").map(Number))].map((id) => teams.get(id));
+      if (picked.length < 2 || picked.some((t) => !t)) return { error: "Pick at least two teams." };
+      input = { type, teams: picked as NonNullable<(typeof picked)[number]>[] };
+      break;
+    }
   }
 
   const built = buildProp(input);
@@ -116,6 +122,8 @@ async function loadProp(propId: number) {
 }
 
 const NOT_FINAL = "Not every NFL game this week is final yet — it'll grade automatically once they are.";
+const PLAYOFFS_NOT_SET = "Sleeper hasn't finished scoring the regular season yet — it'll grade automatically once the playoff field is set.";
+const notFinal = (p: { type: PropType }) => (p.type === "makes_playoffs" ? PLAYOFFS_NOT_SET : NOT_FINAL);
 
 /** "Grade now": the same scoring the daily cron does, on demand. */
 export async function gradeNow(propId: number): Promise<GradeActionState> {
@@ -125,7 +133,7 @@ export async function gradeNow(propId: number): Promise<GradeActionState> {
   if (p.locksAt > new Date()) return { error: "Voting hasn't locked yet." };
   const outcome = await gradeFromScores(p);
   refresh();
-  if (outcome.status === "not-final") return { error: NOT_FINAL };
+  if (outcome.status === "not-final") return { error: notFinal(p) };
   if (outcome.status === "graded") return { message: "Graded — winners have been paid." };
   return { error: outcome.reason };
 }
@@ -137,7 +145,7 @@ export async function regradeFromSleeper(propId: number): Promise<GradeActionSta
   if (!p) return { error: "That prop no longer exists." };
   const outcome = await gradeFromScores(p, { force: true });
   refresh();
-  if (outcome.status === "not-final") return { error: NOT_FINAL };
+  if (outcome.status === "not-final") return { error: notFinal(p) };
   return outcome.status === "graded" ? { message: "Re-graded with Sleeper's latest scores." } : { error: outcome.reason };
 }
 

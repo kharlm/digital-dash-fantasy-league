@@ -12,6 +12,7 @@ import { teamKey } from "./props";
  *  - league_total: every team's points added up vs. the line, same three.
  *  - straight_up: higher score wins; a tie pays both sides.
  *  - top_scorer: highest score in the league; ties pay every tied team.
+ *  - makes_playoffs: not from scores — see decidePlayoffs.
  *
  * A push (league rule): every voter wins the regular payout, whichever side
  * they took. `winningOptions` is empty then; the payout step reads `push`.
@@ -70,5 +71,17 @@ export function decideResult(p: Prop, scores: Map<number, number>): PropResult {
       const winners = ids.filter((id) => hundredths(pts(id)) === best);
       return { winningOptions: winners.map(teamKey), push: false, scores: scoresUsed(ids) };
     }
+    case "makes_playoffs":
+      throw new Error("a playoffs prop is graded from the playoff bracket, not a week's scores");
   }
+}
+
+/**
+ * makes_playoffs, from the final playoff field: every picked team that got
+ * in wins (two in pays both sides). If none of them got in, it's a push.
+ * No scores are stored, so the daily stat-correction re-check leaves it be.
+ */
+export function decidePlayoffs(p: Pick<Prop, "options">, field: Set<number>): PropResult {
+  const winners = p.options.map((o) => o.key).filter((key) => field.has(Number(key.slice(1))));
+  return { winningOptions: winners, push: winners.length === 0 };
 }

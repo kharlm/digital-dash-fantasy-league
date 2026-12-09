@@ -9,7 +9,7 @@ import { SharePost } from "@/components/pickem/share-post";
 import { db } from "@/lib/db";
 import { prop, vote } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/dal";
-import { formatEastern, formatMoney } from "@/lib/pickem/format";
+import { formatEastern, formatMoney, pushReason } from "@/lib/pickem/format";
 import { getRedraftMatchups, getRedraftTeams } from "@/lib/pickem/matchups";
 import { getProjectedTotals, type ProjectedTotals } from "@/lib/pickem/projections";
 import { getPickemWeek } from "@/lib/pickem/schedule";
@@ -152,9 +152,11 @@ function Results({ prop: p }: { prop: typeof prop.$inferSelect }) {
   const label = (key: string) => p.options.find((o) => o.key === key)?.label ?? key;
   const status = graded
     ? p.result?.push
-      ? "Push — landed exactly on the line, every voter was paid."
+      ? `Push — ${pushReason(p.type)}, every voter was paid.`
       : `Winner: ${p.result?.winningOptions.map(label).join(" & ")}`
-    : "Grades automatically once every NFL game this week is final (checked daily at 10 AM ET).";
+    : p.type === "makes_playoffs"
+      ? "Grades automatically once Sleeper finishes scoring the regular season (checked daily at 7 AM ET)."
+      : "Grades automatically once every NFL game this week is final (checked daily at 7 AM ET).";
 
   return (
     <section className="mt-4 mb-10 space-y-3 rounded-lg border border-navy-600 bg-navy-800 px-4 py-4">

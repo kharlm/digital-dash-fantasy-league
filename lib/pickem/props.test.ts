@@ -57,3 +57,18 @@ it("formatLine always shows one decimal, like a sportsbook", () => {
   expect(formatLine(10)).toBe("10.0");
   expect(formatLine(7.5)).toBe("7.5");
 });
+
+it("makes the playoffs: one option per team, in the order picked", () => {
+  const p = buildProp({
+    type: "makes_playoffs",
+    teams: [
+      { rosterId: 1, teamName: "RoseGoes" },
+      { rosterId: 6, teamName: "brownkiwi11" },
+    ],
+  });
+  expect(p.question).toBe("Who makes the playoffs: RoseGoes or brownkiwi11?");
+  expect(p.options).toEqual([
+    { key: "r1", label: "RoseGoes" },
+    { key: "r6", label: "brownkiwi11" },
+  ]);
+});

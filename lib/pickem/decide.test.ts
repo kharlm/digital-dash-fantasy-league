@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { decideResult } from "./decide";
+import { decidePlayoffs, decideResult } from "./decide";
 
 const scores = (o: Record<number, number>) => new Map(Object.entries(o).map(([k, v]) => [Number(k), v]));
 
@@ -100,4 +100,25 @@ describe("top scorer", () => {
 
 it("refuses to grade when a needed score is missing", () => {
   expect(() => decideResult(spread(10), scores({ 1: 100 }))).toThrow("no final score for roster 2");
+});
+
+describe("makes the playoffs", () => {
+  const playoffs = { options: [{ key: "r1", label: "RoseGoes" }, { key: "r6", label: "brownkiwi11" }] };
+  const field = (...ids: number[]) => new Set(ids);
+
+  it("the team that got in wins", () => {
+    expect(decidePlayoffs(playoffs, field(10, 5, 8, 6))).toEqual({ winningOptions: ["r6"], push: false });
+  });
+
+  it("both in pays both sides", () => {
+    expect(decidePlayoffs(playoffs, field(10, 1, 8, 6))).toEqual({ winningOptions: ["r1", "r6"], push: false });
+  });
+
+  it("neither in is a push", () => {
+    expect(decidePlayoffs(playoffs, field(10, 5, 8, 4))).toEqual({ winningOptions: [], push: true });
+  });
+
+  it("is never graded from a week's scores", () => {
+    expect(() => decideResult({ type: "makes_playoffs", ...playoffs, params: {} }, scores({}))).toThrow("playoff bracket");
+  });
 });

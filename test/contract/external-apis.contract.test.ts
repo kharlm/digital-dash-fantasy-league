@@ -15,10 +15,10 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { LEAGUES } from "@/config/leagues";
-import { getRedraftMatchups, getRedraftScores, getRedraftTeams } from "@/lib/pickem/matchups";
+import { bracketEntrants, getRedraftMatchups, getRedraftScores, getRedraftTeams } from "@/lib/pickem/matchups";
 import { getProjectedTotals } from "@/lib/pickem/projections";
 import { getFirstKickoff, getPickemWeek, isNflWeekFinal } from "@/lib/pickem/schedule";
-import { getSleeperState } from "@/lib/sleeper/client";
+import { getLeague, getSleeperState, getWinnersBracket } from "@/lib/sleeper/client";
 import type { SleeperState } from "@/lib/sleeper/types";
 
 let state: SleeperState;
@@ -57,6 +57,19 @@ describe("Sleeper (official API)", () => {
     const scores = await getRedraftScores(state.week - 1);
     expect(scores.size).toBe(10);
     expect([...scores.values()].every((p) => typeof p === "number" && p > 0)).toBe(true);
+  });
+
+  it("the league still says when the playoffs start and which weeks are scored (what playoffs props wait for)", async () => {
+    const { settings } = await getLeague(LEAGUES.redraft.leagueId);
+    expect(Number(settings.playoff_week_start)).toBeGreaterThan(1);
+    expect(Number.isInteger(Number(settings.last_scored_leg))).toBe(true);
+  });
+
+  it("the winners bracket seeds the playoff teams", async ({ skip }) => {
+    const bracket = await getWinnersBracket(LEAGUES.redraft.leagueId);
+    if (bracket.length === 0) skip("no bracket yet");
+    const { settings } = await getLeague(LEAGUES.redraft.leagueId);
+    expect(bracketEntrants(bracket).size).toBe(Number(settings.playoff_teams));
   });
 });
 

@@ -14,7 +14,8 @@ export type PropInput =
   | { type: "straight_up"; a: TeamRef; b: TeamRef }
   | { type: "team_total"; team: TeamRef; line: number }
   | { type: "league_total"; teams: TeamRef[]; line: number }
-  | { type: "top_scorer"; teams: TeamRef[] };
+  | { type: "top_scorer"; teams: TeamRef[] }
+  | { type: "makes_playoffs"; teams: TeamRef[] };
 
 export type BuiltProp = {
   type: PropType;
@@ -29,6 +30,7 @@ export const PROP_TYPE_LABELS: Record<PropType, string> = {
   team_total: "Team total (over/under on points)",
   league_total: "League total (all teams' points combined)",
   top_scorer: "Top scorer of the week",
+  makes_playoffs: "Makes the playoffs (graded when the regular season ends)",
 };
 
 /** 10 -> "10.0", 7.5 -> "7.5" — lines read like a sportsbook's. */
@@ -104,5 +106,15 @@ export function buildProp(input: PropInput): BuiltProp {
           .map((t) => ({ key: teamKey(t.rosterId), label: t.teamName })),
         params: {},
       };
+    case "makes_playoffs": {
+      const names = input.teams.map((t) => t.teamName);
+      const who = names.length === 2 ? names.join(" or ") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`;
+      return {
+        type: "makes_playoffs",
+        question: `Who makes the playoffs: ${who}?`,
+        options: input.teams.map((t) => ({ key: teamKey(t.rosterId), label: t.teamName })),
+        params: {},
+      };
+    }
   }
 }

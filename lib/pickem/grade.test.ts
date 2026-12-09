@@ -6,13 +6,13 @@ import { ledgerEntry, prop, vote } from "@/lib/db/schema";
 import { resetTestDb, seedManagers, type TestDb } from "@/test/db";
 
 import { CORRECTION_WINDOW_MS, gradeDueProps, gradeFromScores, gradeManually, recheckRecentResults } from "./grade";
-import { getRedraftScores } from "./matchups";
+import { getRedraftPlayoffField, getRedraftScores } from "./matchups";
 import { buildProp } from "./props";
 import { isNflWeekFinal } from "./schedule";
 
 vi.mock("@/lib/db", async () => ({ db: await (await import("@/test/db")).createTestDb() }));
 vi.mock("./schedule", () => ({ isNflWeekFinal: vi.fn() }));
-vi.mock("./matchups", () => ({ getRedraftScores: vi.fn() }));
+vi.mock("./matchups", () => ({ getRedraftScores: vi.fn(), getRedraftPlayoffField: vi.fn() }));
 
 const testDb = db as unknown as TestDb;
 const scores = (o: Record<number, number>) => new Map(Object.entries(o).map(([k, v]) => [Number(k), v]));
@@ -226,4 +226,47 @@ it("refuses a void prop", async () => {
   await db.update(prop).set({ status: "void" }).where(eq(prop.id, p.id));
   expect(await gradeFromScores(await fresh(p.id))).toMatchObject({ status: "skipped" });
   expect(await gradeManually(await fresh(p.id), ["over"])).toMatchObject({ status: "skipped" });
+});
+
+describe("a makes-the-playoffs prop", () => {
+  async function playoffsProp() {
+    const [p] = await db
+      .insert(prop)
+      .values({
+        season: 2026,
+        week: 14,
+        ...buildProp({ type: "makes_playoffs", teams: [NOBIE, BANDAID] }),
+        payoutCents: 200,
+        locksAt: YESTERDAY,
+      })
+      .returning();
+    return p;
+  }
+
+  it("waits until Sleeper has set the playoff field", async () => {
+    vi.mocked(getRedraftPlayoffField).mockResolvedValue(null);
+    const p = await playoffsProp();
+    await votes(p.id, { "s-kharl": "r1" });
+
+    expect(await gradeDueProps()).toEqual([{ propId: p.id, week: 14, status: "not-final" }]);
+    expect(await ledger()).toEqual([]);
+  });
+
+  it("pays whoever picked the team that got in — no week scores needed", async () => {
+    vi.mocked(getRedraftPlayoffField).mockResolvedValue(new Set([2, 5, 8, 10]));
+    vi.mocked(getRedraftScores).mockClear();
+    const p = await playoffsProp();
+    await votes(p.id, { "s-kharl": "r1", "s-matt": "r2", "s-jesse": "r2" });
+
+    expect(await gradeFromScores(p)).toMatchObject({ status: "graded", result: { winningOptions: ["r2"] } });
+    expect(await ledger()).toEqual(["s-jesse 200 cap2027", "s-matt 200 cap2027"]);
+    expect(getRedraftScores).not.toHaveBeenCalled();
+  });
+
+  it("is left alone by the stat-correction re-check", async () => {
+    vi.mocked(getRedraftPlayoffField).mockResolvedValue(new Set([2, 5, 8, 10]));
+    const p = await playoffsProp();
+    await gradeFromScores(p);
+    expect(await recheckRecentResults()).toEqual({ corrections: [], errors: [] });
+  });
 });

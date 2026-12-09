@@ -1,4 +1,4 @@
-import { formatMoney } from "./format";
+import { formatMoney, upperFirst } from "./format";
 
 /**
  * The WhatsApp posts an admin shares: the new prop and the weekly recap.
@@ -24,6 +24,7 @@ export type RecapFacts = {
   winners: string[]; // manager names that were paid
   voters: number;
   push: boolean;
+  pushReason: string; // why a push paid everyone, mid-sentence
   topScorers: { name: string; points: number }[];
   caps: { name: string; capCents: number }[]; // highest first
   capSeason: number;
@@ -66,7 +67,7 @@ export function announcementText(f: AnnouncementFacts, flair: string | null): st
 export function recapText(f: RecapFacts, flair: string | null): string {
   const each = `+${formatMoney(f.payoutCents)} each`;
   const paid = f.push
-    ? `It landed exactly on the line, so all ${f.voters} voters get paid (${each}).`
+    ? `${upperFirst(f.pushReason)}, so all ${f.voters} voters get paid (${each}).`
     : f.winners.length
       ? `${f.winners.length} of ${f.voters} got it right: ${f.winners.join(", ")} (${each})`
       : `Nobody of the ${f.voters} who voted got it right.`;

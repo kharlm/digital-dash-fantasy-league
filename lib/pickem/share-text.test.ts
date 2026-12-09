@@ -20,6 +20,7 @@ const recap: RecapFacts = {
   winners: ["Binh", "Kharl"],
   voters: 9,
   push: false,
+  pushReason: "it landed exactly on the line",
   topScorers: [
     { name: "Kharl", points: 167.16 },
     { name: "Mario", points: 141.64 },

@@ -9,7 +9,7 @@ import { redraftTeamNames } from "@/lib/data/pickem-teams";
 import { db } from "@/lib/db";
 import { manager, prop, vote } from "@/lib/db/schema";
 import { requireManager } from "@/lib/dal";
-import { formatEastern, formatMoney } from "@/lib/pickem/format";
+import { formatEastern, formatMoney, pushReason, upperFirst } from "@/lib/pickem/format";
 import { getRedraftTeams } from "@/lib/pickem/matchups";
 import { leagueTotal, scoreOrder } from "@/lib/pickem/results";
 import { getPickemWeek } from "@/lib/pickem/schedule";
@@ -188,7 +188,7 @@ async function CurrentProp({
                 ? "Not this week."
                 : "You didn't vote on this one."}
           </p>
-          {result.push ? <p className="mt-1">It landed exactly on the line — every voter wins.</p> : null}
+          {result.push ? <p className="mt-1">{upperFirst(pushReason(p.type))} — every voter wins.</p> : null}
           {result.scores && p.type === "league_total" ? (
             <p className="mt-1 text-xs text-fg-subtle">
               Final: {leagueTotal(result.scores).toFixed(2)} points combined

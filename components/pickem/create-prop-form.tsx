@@ -222,6 +222,24 @@ export function CreatePropForm({ matchups, teams, defaultLockIso, projectionsPro
         <p className="text-sm text-fg-muted">Everyone picks one of the 10 teams. Highest score of the week wins.</p>
       ) : null}
 
+      {type === "makes_playoffs" ? (
+        <fieldset>
+          <legend className={label}>Teams (pick two or more)</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {teams.map((t) => (
+              <label key={t.rosterId} className="flex items-center gap-2 text-sm text-fg">
+                <input type="checkbox" name="teams" value={t.rosterId} className="accent-gold-500" />
+                {t.name}
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-fg-subtle">
+            Everyone picks one. Grades automatically once Sleeper finishes scoring the regular season and the
+            playoff field is set. If none of them make it, every voter is paid.
+          </p>
+        </fieldset>
+      ) : null}
+
       <div>
         <label htmlFor="payout" className={label}>
           Payout per winner ($)

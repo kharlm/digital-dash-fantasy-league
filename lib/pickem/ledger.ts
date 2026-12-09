@@ -5,6 +5,8 @@ import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { ledgerEntry, manager, prop } from "@/lib/db/schema";
 
+import { pushReason } from "./format";
+
 /** Everyone starts each auction with $200; Pick'em winnings go on top. */
 export const BASE_CAP_CENTS = 200_00;
 
@@ -90,7 +92,7 @@ export async function getHistory(capSeason: number): Promise<{ weeks: HistoryWee
       week: p.week,
       question: p.question,
       result: p.result?.push
-        ? "Push — landed exactly on the line, every voter paid"
+        ? `Push — ${pushReason(p.type)}, every voter paid`
         : (p.result?.winningOptions.map(label).join(" & ") ?? ""),
       ...(p.result?.note ? { note: p.result.note } : {}),
       payoutCents: p.payoutCents,

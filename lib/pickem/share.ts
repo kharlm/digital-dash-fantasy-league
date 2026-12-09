@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { lanAddresses } from "@/lib/dev-lan";
 import { ledgerEntry, manager, prop, vote } from "@/lib/db/schema";
 
+import { pushReason } from "./format";
 import { getCapTable } from "./ledger";
 import { getRedraftScores, getRedraftTeams } from "./matchups";
 import { leagueTotal, scoreOrder } from "./results";
@@ -80,12 +81,13 @@ export async function recapFacts(p: Prop): Promise<RecapFacts> {
   return {
     week: p.week,
     question: p.question,
-    outcome: result.push ? "Push: it landed exactly on the line" : result.winningOptions.map(label).join(" & "),
+    outcome: result.push ? `Push: ${pushReason(p.type)}` : result.winningOptions.map(label).join(" & "),
     finalScore,
     payoutCents: p.payoutCents,
     winners: paid.map((x) => x.name),
     voters,
     push: result.push,
+    pushReason: pushReason(p.type),
     topScorers: [...weekScores]
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3)

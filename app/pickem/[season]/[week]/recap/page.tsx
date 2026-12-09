@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { formatMoney } from "@/lib/pickem/format";
+import { formatMoney, upperFirst } from "@/lib/pickem/format";
 import { getPublicProp, parseWeekParams } from "@/lib/pickem/public";
 import { recapFacts } from "@/lib/pickem/share";
 
@@ -43,7 +43,7 @@ export default async function RecapPage({ params }: PageProps<"/pickem/[season]/
       </p>
       <p className="mt-1 text-sm text-fg-muted">
         {f.push
-          ? `Landed exactly on the line — all ${f.voters} voters paid ${formatMoney(f.payoutCents)}.`
+          ? `${upperFirst(f.pushReason)} — all ${f.voters} voters paid ${formatMoney(f.payoutCents)}.`
           : f.winners.length
             ? `${f.winners.length} of ${f.voters} got it right (+${formatMoney(f.payoutCents)} each): ${f.winners.join(", ")}`
             : `Nobody of the ${f.voters} who voted got it right.`}

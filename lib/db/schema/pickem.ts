@@ -36,7 +36,8 @@ export type PropType =
   | "straight_up"
   | "team_total"
   | "league_total"
-  | "top_scorer";
+  | "top_scorer"
+  | "makes_playoffs";
 
 export type PropOption = { key: string; label: string };
 
@@ -50,11 +51,12 @@ export type PropParams =
   | { rosterIdA: number; rosterIdB: number } // straight_up
   | { rosterId: number; line: number } // team_total
   | { rosterIds: number[]; line: number } // league_total: every team's points combined
-  | Record<string, never>; // top_scorer
+  | Record<string, never>; // top_scorer, makes_playoffs (the teams are the options)
 
 export type PropResult = {
   winningOptions: string[]; // option keys; several on a tie
-  // A spread or total that lands exactly on the line: every voter wins the regular
+  // A spread or total that lands exactly on the line (or a playoffs prop where
+  // none of the teams make it): every voter wins the regular
   // payout, whichever side they took (league decision, 2026-11-16 — it
   // replaced a separate push amount; with 2-decimal scores it almost never
   // happens).
