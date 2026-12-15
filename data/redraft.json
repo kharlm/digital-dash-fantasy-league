@@ -18544,10 +18544,10 @@
           "displayName": "Messi561Mamba",
           "avatar": "329fbf803af6e9f734b80b978cf344ae",
           "wins": 10,
-          "losses": 3,
+          "losses": 4,
           "ties": 0,
-          "pointsFor": 1742.3,
-          "pointsAgainst": 1500.44,
+          "pointsFor": 1826.64,
+          "pointsAgainst": 1613.12,
           "finish": null
         },
         {
@@ -18557,10 +18557,10 @@
           "displayName": "kharlm",
           "avatar": "8eb8f8bf999945d523f2c4033f70473e",
           "wins": 9,
-          "losses": 4,
+          "losses": 5,
           "ties": 0,
-          "pointsFor": 1643.08,
-          "pointsAgainst": 1444.28,
+          "pointsFor": 1748.96,
+          "pointsAgainst": 1612.62,
           "finish": null
         },
         {
@@ -18570,10 +18570,10 @@
           "displayName": "mater508",
           "avatar": "4f4090e5e9c3941414db40a871e3e909",
           "wins": 8,
-          "losses": 5,
+          "losses": 6,
           "ties": 0,
-          "pointsFor": 1660.8,
-          "pointsAgainst": 1520.64,
+          "pointsFor": 1747.96,
+          "pointsAgainst": 1637.22,
           "finish": null
         },
         {
@@ -18582,11 +18582,11 @@
           "teamName": "Nobie",
           "displayName": "brownkiwi11",
           "avatar": "8eb8f8bf999945d523f2c4033f70473e",
-          "wins": 7,
+          "wins": 8,
           "losses": 6,
           "ties": 0,
-          "pointsFor": 1534.06,
-          "pointsAgainst": 1581.36,
+          "pointsFor": 1646.74,
+          "pointsAgainst": 1665.7,
           "finish": null
         },
         {
@@ -18595,11 +18595,11 @@
           "teamName": "RoseGoes",
           "displayName": "RoseGoes",
           "avatar": "70e8b61946fb41e01f76320615455b28",
-          "wins": 6,
+          "wins": 7,
           "losses": 7,
           "ties": 0,
-          "pointsFor": 1616.56,
-          "pointsAgainst": 1578.36,
+          "pointsFor": 1784.9,
+          "pointsAgainst": 1684.24,
           "finish": null
         },
         {
@@ -18608,11 +18608,11 @@
           "teamName": "Team Band-Aid",
           "displayName": "binhnguyent9",
           "avatar": "15d7cf259bc30eab8f6120f45f652fb6",
-          "wins": 5,
+          "wins": 6,
           "losses": 8,
           "ties": 0,
-          "pointsFor": 1606.18,
-          "pointsAgainst": 1670.78,
+          "pointsFor": 1779.62,
+          "pointsAgainst": 1820.98,
           "finish": null
         },
         {
@@ -18621,11 +18621,24 @@
           "teamName": "Lucho",
           "displayName": "justindiazc",
           "avatar": "dce06d151d41e39af80c35541913fcc7",
-          "wins": 5,
+          "wins": 6,
           "losses": 8,
           "ties": 0,
-          "pointsFor": 1482.46,
-          "pointsAgainst": 1487.96,
+          "pointsFor": 1599.04,
+          "pointsAgainst": 1575.12,
+          "finish": null
+        },
+        {
+          "rosterId": 3,
+          "ownerId": "1130395374394388480",
+          "teamName": "ikkim12",
+          "displayName": "ikkim12",
+          "avatar": "f0edbf4278f53f9425db175073df6584",
+          "wins": 6,
+          "losses": 8,
+          "ties": 0,
+          "pointsFor": 1592.08,
+          "pointsAgainst": 1776.58,
           "finish": null
         },
         {
@@ -18635,23 +18648,10 @@
           "displayName": "celmo",
           "avatar": "b319fdf8b7b5b0359d3c78622ba4d70c",
           "wins": 5,
-          "losses": 8,
+          "losses": 9,
           "ties": 0,
-          "pointsFor": 1481.62,
-          "pointsAgainst": 1570.1,
-          "finish": null
-        },
-        {
-          "rosterId": 3,
-          "ownerId": "1130395374394388480",
-          "teamName": "ikkim12",
-          "displayName": "ikkim12",
-          "avatar": "f0edbf4278f53f9425db175073df6584",
-          "wins": 5,
-          "losses": 8,
-          "ties": 0,
-          "pointsFor": 1452.6,
-          "pointsAgainst": 1652.7,
+          "pointsFor": 1631.82,
+          "pointsAgainst": 1743.54,
           "finish": null
         },
         {
@@ -18661,10 +18661,10 @@
           "displayName": "JSPChen94",
           "avatar": "bec18dd896a3c41199eb0e4e8dd853bc",
           "wins": 5,
-          "losses": 8,
+          "losses": 9,
           "ties": 0,
-          "pointsFor": 1288.14,
-          "pointsAgainst": 1501.18,
+          "pointsFor": 1412.02,
+          "pointsAgainst": 1640.66,
           "finish": null
         }
       ],
@@ -18711,7 +18711,7 @@
           "round": 1,
           "matchId": 1,
           "team1RosterId": 1,
-          "team2RosterId": 2,
+          "team2RosterId": 3,
           "winnerRosterId": null,
           "loserRosterId": null,
           "placement": null
