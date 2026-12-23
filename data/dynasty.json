@@ -3694,8 +3694,8 @@
           "matchId": 1,
           "team1RosterId": 3,
           "team2RosterId": 2,
-          "winnerRosterId": null,
-          "loserRosterId": null,
+          "winnerRosterId": 2,
+          "loserRosterId": 3,
           "placement": null
         },
         {
@@ -3703,15 +3703,15 @@
           "matchId": 2,
           "team1RosterId": 4,
           "team2RosterId": 8,
-          "winnerRosterId": null,
-          "loserRosterId": null,
+          "winnerRosterId": 4,
+          "loserRosterId": 8,
           "placement": null
         },
         {
           "round": 2,
           "matchId": 3,
-          "team1RosterId": null,
-          "team2RosterId": null,
+          "team1RosterId": 2,
+          "team2RosterId": 4,
           "winnerRosterId": null,
           "loserRosterId": null,
           "placement": 1
@@ -3719,8 +3719,8 @@
         {
           "round": 2,
           "matchId": 4,
-          "team1RosterId": null,
-          "team2RosterId": null,
+          "team1RosterId": 3,
+          "team2RosterId": 8,
           "winnerRosterId": null,
           "loserRosterId": null,
           "placement": 3
@@ -3732,8 +3732,8 @@
           "matchId": 1,
           "team1RosterId": 9,
           "team2RosterId": 1,
-          "winnerRosterId": null,
-          "loserRosterId": null,
+          "winnerRosterId": 1,
+          "loserRosterId": 9,
           "placement": null
         },
         {
@@ -3741,15 +3741,15 @@
           "matchId": 2,
           "team1RosterId": 5,
           "team2RosterId": 6,
-          "winnerRosterId": null,
-          "loserRosterId": null,
+          "winnerRosterId": 6,
+          "loserRosterId": 5,
           "placement": null
         },
         {
           "round": 2,
           "matchId": 3,
-          "team1RosterId": null,
-          "team2RosterId": null,
+          "team1RosterId": 1,
+          "team2RosterId": 6,
           "winnerRosterId": null,
           "loserRosterId": null,
           "placement": 1
@@ -3757,8 +3757,8 @@
         {
           "round": 2,
           "matchId": 4,
-          "team1RosterId": null,
-          "team2RosterId": null,
+          "team1RosterId": 9,
+          "team2RosterId": 5,
           "winnerRosterId": null,
           "loserRosterId": null,
           "placement": 3
