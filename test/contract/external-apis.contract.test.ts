@@ -45,11 +45,21 @@ describe("Sleeper (official API)", () => {
     }
   });
 
-  it("this week's matchups pair up all 10 teams", async ({ skip }) => {
+  it("this week's matchups pair up the teams", async ({ skip }) => {
     if (!inSeason) skip("offseason");
-    const matchups = await getRedraftMatchups(state.week);
-    expect(matchups).toHaveLength(5);
-    expect(new Set(matchups.flatMap((m) => [m.a.rosterId, m.b.rosterId])).size).toBe(10);
+    const [matchups, { settings }] = await Promise.all([
+      getRedraftMatchups(state.week),
+      getLeague(LEAGUES.redraft.leagueId),
+    ]);
+    const teams = new Set(matchups.flatMap((m) => [m.a.rosterId, m.b.rosterId]));
+    expect(teams.size).toBe(matchups.length * 2); // nobody in two games
+    if (state.week < Number(settings.playoff_week_start)) {
+      expect(matchups).toHaveLength(5); // regular season: all 10 teams play
+    } else {
+      // Fantasy playoffs: 4 teams in the winners bracket, 4 in the consolation
+      // bracket, and the bottom two in neither, so they have no game.
+      expect(teams.size).toBeGreaterThanOrEqual(Number(settings.playoff_teams));
+    }
   });
 
   it("last week's final scores are numbers for every team", async ({ skip }) => {
