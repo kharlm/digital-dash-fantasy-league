@@ -5,16 +5,19 @@ import { and, eq, gte, lte } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { ledgerEntry, prop, vote, type PropResult } from "@/lib/db/schema";
 
-import { decidePlayoffs, decideResult } from "./decide";
-import { getRedraftPlayoffField, getRedraftScores } from "./matchups";
+import { decideChampions, decidePlayoffs, decideResult } from "./decide";
+import { getChampionshipFinal, getRedraftPlayoffField, getRedraftScores } from "./matchups";
+import { parseChampionsKey } from "./props";
+import { payoutFor } from "./results";
 import { isNflWeekFinal } from "./schedule";
 
 type Prop = typeof prop.$inferSelect;
 
 /**
  * Writes a result: marks the prop graded and pays every winning voter
- * `payoutCents` toward next season's auction cap. On a push every voter
- * wins. Votes on losing options, and managers who didn't vote, get nothing.
+ * `payoutCents` toward next season's auction cap (or their tier, on a
+ * champions prop). On a push every voter wins. Votes on losing options, and
+ * managers who didn't vote, get nothing.
  *
  * One transaction, and it replaces any earlier payouts for this prop — so
  * re-grading (an override after a stat correction) corrects the ledger
@@ -23,7 +26,9 @@ type Prop = typeof prop.$inferSelect;
 async function applyResult(p: Prop, result: PropResult) {
   await db.transaction(async (tx) => {
     const votes = await tx.select().from(vote).where(eq(vote.propId, p.id));
-    const winners = votes.filter((v) => result.push || result.winningOptions.includes(v.option));
+    const winners = votes
+      .map((v) => ({ ...v, cents: payoutFor(p, result, v.option) }))
+      .filter((v) => v.cents > 0);
     const label = (key: string) => p.options.find((o) => o.key === key)?.label ?? key;
 
     await tx.delete(ledgerEntry).where(eq(ledgerEntry.propId, p.id));
@@ -32,8 +37,10 @@ async function applyResult(p: Prop, result: PropResult) {
         winners.map((v) => ({
           managerId: v.managerId,
           capSeason: p.season + 1,
-          amountCents: p.payoutCents,
-          reason: `Week ${p.week} Pick'em — ${result.push ? "push" : label(v.option)}`,
+          amountCents: v.cents,
+          reason: `Week ${p.week} Pick'em — ${result.push ? "push" : label(v.option)}${
+            result.payouts && !result.winningOptions.includes(v.option) ? " (1 of 2 right)" : ""
+          }`,
           propId: p.id,
         })),
       );
@@ -57,6 +64,14 @@ export async function gradeFromScores(p: Prop, { force = false } = {}): Promise<
   if (p.status === "void") return { status: "skipped", reason: "prop is void" };
   if (p.status === "graded" && !force) return { status: "skipped", reason: "already graded" };
 
+  if (p.type === "champions") {
+    const [redraft, dynasty] = await Promise.all([getChampionshipFinal("redraft"), getChampionshipFinal("dynasty")]);
+    if (redraft?.champion == null || dynasty?.champion == null) return { status: "not-final" };
+    const result = decideChampions(p, { redraft: redraft.champion, dynasty: dynasty.champion });
+    await applyResult(p, result);
+    return { status: "graded", result };
+  }
+
   if (p.type === "makes_playoffs") {
     const field = await getRedraftPlayoffField();
     if (!field) return { status: "not-final" };
@@ -79,7 +94,14 @@ export async function gradeManually(p: Prop, winningOptions: string[], note?: st
   if (winningOptions.length === 0 || winningOptions.some((k) => !valid.has(k))) {
     return { status: "skipped", reason: "pick at least one of the prop's options" };
   }
-  const result: PropResult = { winningOptions, push: false, ...(note ? { note } : {}) };
+  let result: PropResult = { winningOptions, push: false };
+  if (p.type === "champions") {
+    // Pick the one pair that's both champions; the tiers follow from it.
+    const champions = winningOptions.length === 1 ? parseChampionsKey(winningOptions[0]) : null;
+    if (!champions) return { status: "skipped", reason: "pick the one pair that won both leagues" };
+    result = decideChampions(p, champions);
+  }
+  if (note) result = { ...result, note };
   await applyResult(p, result);
   return { status: "graded", result };
 }

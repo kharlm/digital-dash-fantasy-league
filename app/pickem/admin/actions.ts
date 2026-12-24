@@ -6,7 +6,7 @@ import { refresh } from "next/cache";
 import { db } from "@/lib/db";
 import { prop, type PropType } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/dal";
-import { getRedraftMatchups, getRedraftTeams } from "@/lib/pickem/matchups";
+import { getChampionshipFinal, getRedraftMatchups, getRedraftTeams } from "@/lib/pickem/matchups";
 import { buildProp, type PropInput } from "@/lib/pickem/props";
 import { gradeFromScores, gradeManually } from "@/lib/pickem/grade";
 import { getPickemWeek } from "@/lib/pickem/schedule";
@@ -14,7 +14,7 @@ import { draftAnnouncement, draftRecap } from "@/lib/pickem/share";
 
 export type CreatePropState = { error?: string; created?: boolean };
 
-const PROP_TYPES: PropType[] = ["spread", "straight_up", "team_total", "league_total", "top_scorer", "makes_playoffs"];
+const PROP_TYPES: PropType[] = ["spread", "straight_up", "team_total", "league_total", "top_scorer", "makes_playoffs", "champions"];
 
 function dollarsToCents(value: FormDataEntryValue | null): number | null {
   const n = Number(value);
@@ -87,6 +87,17 @@ export async function createProp(_prev: CreatePropState, formData: FormData): Pr
       input = { type, teams: picked as NonNullable<(typeof picked)[number]>[] };
       break;
     }
+    case "champions": {
+      // Both finals come from Sleeper's brackets, never the form.
+      const [redraft, dynasty] = await Promise.all([getChampionshipFinal("redraft"), getChampionshipFinal("dynasty")]);
+      if (!redraft || !dynasty) return { error: "Both championship games need to be set in Sleeper first." };
+      const onePickCents = dollarsToCents(formData.get("onePick"));
+      if (onePickCents === null || onePickCents === 0 || onePickCents >= payoutCents) {
+        return { error: "One right has to pay something, and less than both right." };
+      }
+      input = { type, redraft: redraft.finalists, dynasty: dynasty.finalists, onePickCents };
+      break;
+    }
   }
 
   const built = buildProp(input);
@@ -123,7 +134,9 @@ async function loadProp(propId: number) {
 
 const NOT_FINAL = "Not every NFL game this week is final yet — it'll grade automatically once they are.";
 const PLAYOFFS_NOT_SET = "Sleeper hasn't finished scoring the regular season yet — it'll grade automatically once the playoff field is set.";
-const notFinal = (p: { type: PropType }) => (p.type === "makes_playoffs" ? PLAYOFFS_NOT_SET : NOT_FINAL);
+const NO_CHAMPIONS = "Sleeper hasn't crowned both champions yet — it'll grade automatically once both finals are over.";
+const notFinal = (p: { type: PropType }) =>
+  p.type === "makes_playoffs" ? PLAYOFFS_NOT_SET : p.type === "champions" ? NO_CHAMPIONS : NOT_FINAL;
 
 /** "Grade now": the same scoring the daily cron does, on demand. */
 export async function gradeNow(propId: number): Promise<GradeActionState> {

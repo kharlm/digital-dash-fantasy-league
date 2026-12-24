@@ -15,7 +15,8 @@ export type PropInput =
   | { type: "team_total"; team: TeamRef; line: number }
   | { type: "league_total"; teams: TeamRef[]; line: number }
   | { type: "top_scorer"; teams: TeamRef[] }
-  | { type: "makes_playoffs"; teams: TeamRef[] };
+  | { type: "makes_playoffs"; teams: TeamRef[] }
+  | { type: "champions"; redraft: TeamRef[]; dynasty: TeamRef[]; onePickCents: number };
 
 export type BuiltProp = {
   type: PropType;
@@ -31,6 +32,7 @@ export const PROP_TYPE_LABELS: Record<PropType, string> = {
   league_total: "League total (all teams' points combined)",
   top_scorer: "Top scorer of the week",
   makes_playoffs: "Makes the playoffs (graded when the regular season ends)",
+  champions: "League champions (Redraft + Dynasty finals; both right or one right)",
 };
 
 /** 10 -> "10.0", 7.5 -> "7.5" — lines read like a sportsbook's. */
@@ -39,6 +41,13 @@ export function formatLine(line: number): string {
 }
 
 export const teamKey = (rosterId: number) => `r${rosterId}`;
+
+/** A champions option: "r6.d4" = redraft roster 6 and dynasty roster 4. */
+export const championsKey = (redraft: number, dynasty: number) => `r${redraft}.d${dynasty}`;
+export function parseChampionsKey(key: string): { redraft: number; dynasty: number } | null {
+  const m = /^r(\d+)\.d(\d+)$/.exec(key);
+  return m ? { redraft: Number(m[1]), dynasty: Number(m[2]) } : null;
+}
 
 /** Suggested lines go to the nearest half point, never below 0.5. */
 export function suggestLine(points: number): number {
@@ -116,5 +125,21 @@ export function buildProp(input: PropInput): BuiltProp {
         params: {},
       };
     }
+    case "champions":
+      return {
+        type: "champions",
+        question: "Who wins the Redraft and Dynasty championships?",
+        options: input.redraft.flatMap((r) =>
+          input.dynasty.map((d) => ({
+            key: championsKey(r.rosterId, d.rosterId),
+            label: `Redraft: ${r.teamName} · Dynasty: ${d.teamName}`,
+          })),
+        ),
+        params: {
+          redraft: input.redraft.map((t) => t.rosterId),
+          dynasty: input.dynasty.map((t) => t.rosterId),
+          onePickCents: input.onePickCents,
+        },
+      };
   }
 }

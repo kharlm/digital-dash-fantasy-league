@@ -14,6 +14,8 @@ type Matchup = { id: number; a: Team; b: Team };
 type Props = {
   matchups: Matchup[];
   teams: Team[];
+  /** Each league's two finalists, once Sleeper has set the championship game. */
+  finals: { redraft: string[] | null; dynasty: string[] | null };
   defaultLockIso: string | null;
   /** Set when Sleeper's (unofficial) projections failed. */
   projectionsProblem: ProjectionsProblem | null;
@@ -32,7 +34,7 @@ function toLocalInput(iso: string): string {
 
 const subscribeNoop = () => () => {};
 
-export function CreatePropForm({ matchups, teams, defaultLockIso, projectionsProblem }: Props) {
+export function CreatePropForm({ matchups, teams, finals, defaultLockIso, projectionsProblem }: Props) {
   const [state, action, pending] = useActionState<CreatePropState, FormData>(createProp, {});
   const [type, setType] = useState<PropType>("spread");
   const [matchupId, setMatchupId] = useState<number | null>(matchups[0]?.id ?? null);
@@ -240,11 +242,41 @@ export function CreatePropForm({ matchups, teams, defaultLockIso, projectionsPro
         </fieldset>
       ) : null}
 
-      <div>
-        <label htmlFor="payout" className={label}>
-          Payout per winner ($)
-        </label>
-        <input id="payout" name="payout" type="number" inputMode="decimal" step="0.5" min="0.5" defaultValue="1" required className={field} />
+      {type === "champions" ? (
+        <div className="space-y-1 text-sm text-fg-muted">
+          <p>Redraft final: {finals.redraft ? finals.redraft.join(" vs. ") : "not set in Sleeper yet"}</p>
+          <p>Dynasty final: {finals.dynasty ? finals.dynasty.join(" vs. ") : "not set in Sleeper yet"}</p>
+          <p className="text-xs text-fg-subtle">
+            Everyone picks one pair (4 choices). Grades automatically once Sleeper crowns both champions.
+          </p>
+        </div>
+      ) : null}
+
+      <div key={type === "champions" ? "tiered" : "flat"} className={type === "champions" ? "grid gap-4 sm:grid-cols-2" : ""}>
+        <div>
+          <label htmlFor="payout" className={label}>
+            {type === "champions" ? "Both right ($)" : "Payout per winner ($)"}
+          </label>
+          <input
+            id="payout"
+            name="payout"
+            type="number"
+            inputMode="decimal"
+            step="0.5"
+            min="0.5"
+            defaultValue={type === "champions" ? "5" : "1"}
+            required
+            className={field}
+          />
+        </div>
+        {type === "champions" ? (
+          <div>
+            <label htmlFor="onePick" className={label}>
+              One right ($)
+            </label>
+            <input id="onePick" name="onePick" type="number" inputMode="decimal" step="0.5" min="0.5" defaultValue="2" required className={field} />
+          </div>
+        ) : null}
       </div>
 
       <div>

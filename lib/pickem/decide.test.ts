@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { decidePlayoffs, decideResult } from "./decide";
+import { decideChampions, decidePlayoffs, decideResult } from "./decide";
+import { buildProp } from "./props";
 
 const scores = (o: Record<number, number>) => new Map(Object.entries(o).map(([k, v]) => [Number(k), v]));
 
@@ -120,5 +121,25 @@ describe("makes the playoffs", () => {
 
   it("is never graded from a week's scores", () => {
     expect(() => decideResult({ type: "makes_playoffs", ...playoffs, params: {} }, scores({}))).toThrow("playoff bracket");
+  });
+});
+
+describe("league champions", () => {
+  const champs = {
+    ...buildProp({
+      type: "champions",
+      redraft: [{ rosterId: 6, teamName: "Nobie" }, { rosterId: 5, teamName: "kharlm" }],
+      dynasty: [{ rosterId: 2, teamName: "The Best to Never Do It" }, { rosterId: 4, teamName: "ikkim12" }],
+      onePickCents: 200,
+    }),
+    payoutCents: 500,
+  };
+
+  it("both right pays the full payout, one right the smaller one, none right nothing", () => {
+    expect(decideChampions(champs, { redraft: 6, dynasty: 4 })).toEqual({
+      winningOptions: ["r6.d4"],
+      push: false,
+      payouts: { "r6.d4": 500, "r6.d2": 200, "r5.d4": 200 },
+    });
   });
 });

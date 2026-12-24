@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildProp, formatLine, suggestLine } from "./props";
+import { buildProp, championsKey, formatLine, parseChampionsKey, suggestLine } from "./props";
 
 const chris = { rosterId: 4, teamName: "Chris" };
 const inkyu = { rosterId: 7, teamName: "Inkyu" };
@@ -71,4 +71,26 @@ it("makes the playoffs: one option per team, in the order picked", () => {
     { key: "r1", label: "RoseGoes" },
     { key: "r6", label: "brownkiwi11" },
   ]);
+});
+
+it("league champions: one option per (redraft, dynasty) pair", () => {
+  const p = buildProp({
+    type: "champions",
+    redraft: [{ rosterId: 6, teamName: "Nobie" }, { rosterId: 5, teamName: "kharlm" }],
+    dynasty: [{ rosterId: 2, teamName: "Celmo" }, { rosterId: 4, teamName: "ikkim12" }],
+    onePickCents: 200,
+  });
+  expect(p.question).toBe("Who wins the Redraft and Dynasty championships?");
+  expect(p.options).toEqual([
+    { key: "r6.d2", label: "Redraft: Nobie · Dynasty: Celmo" },
+    { key: "r6.d4", label: "Redraft: Nobie · Dynasty: ikkim12" },
+    { key: "r5.d2", label: "Redraft: kharlm · Dynasty: Celmo" },
+    { key: "r5.d4", label: "Redraft: kharlm · Dynasty: ikkim12" },
+  ]);
+  expect(p.params).toEqual({ redraft: [6, 5], dynasty: [2, 4], onePickCents: 200 });
+});
+
+it("champions keys round-trip, and anything else isn't one", () => {
+  expect(parseChampionsKey(championsKey(6, 4))).toEqual({ redraft: 6, dynasty: 4 });
+  expect(parseChampionsKey("r6")).toBeNull();
 });

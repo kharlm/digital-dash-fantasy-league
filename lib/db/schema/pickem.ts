@@ -37,7 +37,8 @@ export type PropType =
   | "team_total"
   | "league_total"
   | "top_scorer"
-  | "makes_playoffs";
+  | "makes_playoffs"
+  | "champions";
 
 export type PropOption = { key: string; label: string };
 
@@ -51,6 +52,9 @@ export type PropParams =
   | { rosterIdA: number; rosterIdB: number } // straight_up
   | { rosterId: number; line: number } // team_total
   | { rosterIds: number[]; line: number } // league_total: every team's points combined
+  // champions: each option is a (redraft, dynasty) pair of finalists. Both
+  // right pays payoutCents, one right pays onePickCents.
+  | { redraft: number[]; dynasty: number[]; onePickCents: number }
   | Record<string, never>; // top_scorer, makes_playoffs (the teams are the options)
 
 export type PropResult = {
@@ -62,6 +66,9 @@ export type PropResult = {
   // happens).
   push: boolean;
   scores?: Record<number, number>; // rosterId -> points, as graded
+  // Tiered props (champions): option key -> cents each voter on it is paid.
+  // Without it, every winning option pays the prop's payoutCents.
+  payouts?: Record<string, number>;
   note?: string; // commissioner's override reason
 };
 

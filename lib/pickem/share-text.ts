@@ -10,7 +10,7 @@ export type AnnouncementFacts = {
   week: number;
   question: string;
   options: string[]; // option labels, in order
-  payoutCents: number;
+  prize: string; // "$2", or "$5 for both · $2 for one"
   locksAt: Date;
   url: string;
 };
@@ -21,7 +21,8 @@ export type RecapFacts = {
   outcome: string; // "Over: more than 1200.0 points combined", or the push line
   finalScore: string | null; // "1258.34 combined", "Nobie 130.12 – Band-Aid 110.00"
   payoutCents: number;
-  winners: string[]; // manager names that were paid
+  winners: string[]; // manager names that were paid ("Kharl +$5" on a tiered prop)
+  tiered: boolean; // payouts differ by pick (champions), so there's no "each"
   voters: number;
   push: boolean;
   pushReason: string; // why a push paid everyone, mid-sentence
@@ -57,7 +58,7 @@ export function announcementText(f: AnnouncementFacts, flair: string | null): st
     "",
     ...options,
     "",
-    `Pick before ${formatLockShort(f.locksAt)} and win ${formatMoney(f.payoutCents)}! 🐂🎯`,
+    `Pick before ${formatLockShort(f.locksAt)} and win ${f.prize}! 🐂🎯`,
     ...(flair ? ["", flair] : []),
     "",
     `Vote 👉 ${f.url}`,
@@ -68,7 +69,9 @@ export function recapText(f: RecapFacts, flair: string | null): string {
   const each = `+${formatMoney(f.payoutCents)} each`;
   const paid = f.push
     ? `${upperFirst(f.pushReason)}, so all ${f.voters} voters get paid (${each}).`
-    : f.winners.length
+    : f.winners.length && f.tiered
+      ? `${f.winners.length} of ${f.voters} got paid: ${f.winners.join(", ")}`
+      : f.winners.length
       ? `${f.winners.length} of ${f.voters} got it right: ${f.winners.join(", ")} (${each})`
       : `Nobody of the ${f.voters} who voted got it right.`;
 

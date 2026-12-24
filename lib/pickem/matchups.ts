@@ -1,6 +1,6 @@
 import "server-only";
 
-import { LEAGUES } from "@/config/leagues";
+import { LEAGUES, type LeagueType } from "@/config/leagues";
 import { getLeague, getMatchups, getRosters, getUsers, getWinnersBracket } from "@/lib/sleeper/client";
 import { teamNameFor } from "@/lib/sleeper/team-names";
 import type { SleeperBracketMatch, SleeperMatchup } from "@/lib/sleeper/types";
@@ -14,7 +14,12 @@ export type PickemMatchup = { matchupId: number; a: PickemTeam; b: PickemTeam };
  * links a roster back to a Pick'em manager.
  */
 export async function getRedraftTeams(): Promise<Map<number, PickemTeam>> {
-  const leagueId = LEAGUES.redraft.leagueId;
+  return getLeagueTeams("redraft");
+}
+
+/** Every team in either league, by roster_id (a roster_id means nothing across leagues). */
+export async function getLeagueTeams(league: LeagueType): Promise<Map<number, PickemTeam>> {
+  const leagueId = LEAGUES[league].leagueId;
   const [rosters, users] = await Promise.all([getRosters(leagueId), getUsers(leagueId)]);
   return new Map(
     rosters.map((r) => [
@@ -81,4 +86,27 @@ export async function getRedraftPlayoffField(): Promise<Set<number> | null> {
   if (!(playoffWeekStart > 0) || !(lastScored >= playoffWeekStart - 1)) return null;
   const field = bracketEntrants(await getWinnersBracket(leagueId));
   return field.size > 0 ? field : null;
+}
+
+/** The championship game in a winners bracket: Sleeper tags it p: 1 (it places 1st). */
+export function bracketFinal(bracket: SleeperBracketMatch[]) {
+  const final = bracket.find((m) => m.p === 1);
+  if (!final || typeof final.t1 !== "number" || typeof final.t2 !== "number") return null;
+  return { finalists: [final.t1, final.t2], champion: typeof final.w === "number" ? final.w : null };
+}
+
+export type ChampionshipFinal = { finalists: PickemTeam[]; champion: number | null };
+
+/**
+ * A league's championship game: both finalists once they're known, and the
+ * champion once Sleeper has scored the final (a two-week final included —
+ * Sleeper only fills in the winner when it's over).
+ */
+export async function getChampionshipFinal(league: LeagueType): Promise<ChampionshipFinal | null> {
+  const [bracket, teams] = await Promise.all([getWinnersBracket(LEAGUES[league].leagueId), getLeagueTeams(league)]);
+  const final = bracketFinal(bracket);
+  if (!final) return null;
+  const finalists = final.finalists.map((id) => teams.get(id));
+  if (finalists.some((t) => !t)) return null;
+  return { finalists: finalists as PickemTeam[], champion: final.champion };
 }

@@ -90,7 +90,7 @@ export default async function LedgerPage() {
             <li key={w.propId} className="rounded-lg border border-navy-600 bg-navy-800 px-4 py-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-display font-semibold text-fg uppercase">Week {w.week}</span>
-                <span className="text-xs text-fg-subtle">{formatMoney(w.payoutCents)} each</span>
+                <span className="text-xs text-fg-subtle">{w.prize}</span>
               </div>
               <p className="mt-1 text-sm text-fg-muted">{w.question}</p>
               <p className="mt-1 text-sm text-fg">Result: {w.result}</p>

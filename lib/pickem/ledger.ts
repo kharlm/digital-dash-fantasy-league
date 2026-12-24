@@ -5,7 +5,7 @@ import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { ledgerEntry, manager, prop } from "@/lib/db/schema";
 
-import { pushReason } from "./format";
+import { formatMoney, prizeText, pushReason } from "./format";
 
 /** Everyone starts each auction with $200; Pick'em winnings go on top. */
 export const BASE_CAP_CENTS = 200_00;
@@ -53,8 +53,8 @@ export type HistoryWeek = {
   question: string;
   result: string; // "Over: …", "Push — every voter paid"
   note?: string;
-  payoutCents: number;
-  paid: string[]; // manager names
+  prize: string; // "$2 each", or "$5 for both · $2 for one"
+  paid: string[]; // manager names ("Kharl +$5" on a tiered prop)
 };
 
 export type CarryOver = { name: string; amountCents: number; reason: string };
@@ -72,7 +72,7 @@ export async function getHistory(capSeason: number): Promise<{ weeks: HistoryWee
       .where(and(eq(prop.season, capSeason - 1), eq(prop.status, "graded")))
       .orderBy(desc(prop.week)),
     db
-      .select({ propId: ledgerEntry.propId, name: manager.name })
+      .select({ propId: ledgerEntry.propId, name: manager.name, cents: ledgerEntry.amountCents })
       .from(ledgerEntry)
       .innerJoin(manager, eq(ledgerEntry.managerId, manager.sleeperUserId))
       .where(and(eq(ledgerEntry.capSeason, capSeason), isNotNull(ledgerEntry.propId)))
@@ -95,8 +95,10 @@ export async function getHistory(capSeason: number): Promise<{ weeks: HistoryWee
         ? `Push — ${pushReason(p.type)}, every voter paid`
         : (p.result?.winningOptions.map(label).join(" & ") ?? ""),
       ...(p.result?.note ? { note: p.result.note } : {}),
-      payoutCents: p.payoutCents,
-      paid: payouts.filter((x) => x.propId === p.id).map((x) => x.name),
+      prize: "onePickCents" in p.params ? prizeText(p) : `${prizeText(p)} each`,
+      paid: payouts
+        .filter((x) => x.propId === p.id)
+        .map((x) => (p.result?.payouts ? `${x.name} +${formatMoney(x.cents)}` : x.name)),
     };
   });
 

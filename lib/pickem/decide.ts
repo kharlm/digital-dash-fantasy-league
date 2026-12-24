@@ -1,6 +1,6 @@
 import type { PropParams, PropResult, prop } from "@/lib/db/schema";
 
-import { teamKey } from "./props";
+import { championsKey, parseChampionsKey, teamKey } from "./props";
 
 /**
  * Pure grading: a prop plus final scores in, the winning option(s) out. No
@@ -13,12 +13,14 @@ import { teamKey } from "./props";
  *  - straight_up: higher score wins; a tie pays both sides.
  *  - top_scorer: highest score in the league; ties pay every tied team.
  *  - makes_playoffs: not from scores — see decidePlayoffs.
+ *  - champions: not from scores — see decideChampions.
  *
  * A push (league rule): every voter wins the regular payout, whichever side
  * they took. `winningOptions` is empty then; the payout step reads `push`.
  */
 
 type Prop = Pick<typeof prop.$inferSelect, "type" | "params" | "options">;
+type FullProp = typeof prop.$inferSelect;
 
 /** Sleeper scores have 2 decimals; compare in hundredths so float noise can't fake a push or a tie. */
 const hundredths = (n: number) => Math.round(n * 100);
@@ -73,6 +75,8 @@ export function decideResult(p: Prop, scores: Map<number, number>): PropResult {
     }
     case "makes_playoffs":
       throw new Error("a playoffs prop is graded from the playoff bracket, not a week's scores");
+    case "champions":
+      throw new Error("a champions prop is graded from the playoff brackets, not a week's scores");
   }
 }
 
@@ -84,4 +88,30 @@ export function decideResult(p: Prop, scores: Map<number, number>): PropResult {
 export function decidePlayoffs(p: Pick<Prop, "options">, field: Set<number>): PropResult {
   const winners = p.options.map((o) => o.key).filter((key) => field.has(Number(key.slice(1))));
   return { winningOptions: winners, push: winners.length === 0 };
+}
+
+/**
+ * champions, from both leagues' champions: each pair pays by how many it got
+ * right — both is the prop's payout, one is onePickCents, none is nothing.
+ * The winning option is the pair that got both.
+ */
+export function decideChampions(
+  p: Pick<FullProp, "options" | "params" | "payoutCents">,
+  champions: { redraft: number; dynasty: number },
+): PropResult {
+  const { onePickCents } = p.params as Extract<PropParams, { onePickCents: number }>;
+  const payouts: Record<string, number> = {};
+  for (const o of p.options) {
+    const pick = parseChampionsKey(o.key);
+    if (!pick) continue;
+    const right = Number(pick.redraft === champions.redraft) + Number(pick.dynasty === champions.dynasty);
+    const cents = right === 2 ? p.payoutCents : right === 1 ? onePickCents : 0;
+    if (cents > 0) payouts[o.key] = cents;
+  }
+  const exact = championsKey(champions.redraft, champions.dynasty);
+  return {
+    winningOptions: p.options.some((o) => o.key === exact) ? [exact] : [],
+    push: false,
+    payouts,
+  };
 }

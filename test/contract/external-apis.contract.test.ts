@@ -15,7 +15,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { LEAGUES } from "@/config/leagues";
-import { bracketEntrants, getRedraftMatchups, getRedraftScores, getRedraftTeams } from "@/lib/pickem/matchups";
+import { bracketEntrants, getChampionshipFinal, getRedraftMatchups, getRedraftScores, getRedraftTeams } from "@/lib/pickem/matchups";
 import { getProjectedTotals } from "@/lib/pickem/projections";
 import { getFirstKickoff, getPickemWeek, isNflWeekFinal } from "@/lib/pickem/schedule";
 import { getLeague, getSleeperState, getWinnersBracket } from "@/lib/sleeper/client";
@@ -80,6 +80,12 @@ describe("Sleeper (official API)", () => {
     if (bracket.length === 0) skip("no bracket yet");
     const { settings } = await getLeague(LEAGUES.redraft.leagueId);
     expect(bracketEntrants(bracket).size).toBe(Number(settings.playoff_teams));
+  });
+
+  it("both leagues' championship games name two finalists (what champions props read)", async ({ skip }) => {
+    const finals = await Promise.all([getChampionshipFinal("redraft"), getChampionshipFinal("dynasty")]);
+    if (finals.some((f) => !f)) skip("finals not set yet");
+    for (const f of finals) expect(f?.finalists.every((t) => t.teamName.length > 0)).toBe(true);
   });
 });
 

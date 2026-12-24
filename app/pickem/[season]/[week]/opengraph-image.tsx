@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-import { formatMoney } from "@/lib/pickem/format";
+import { prizeText } from "@/lib/pickem/format";
 import { getPublicProp, parseWeekParams } from "@/lib/pickem/public";
 import { formatLockShort } from "@/lib/pickem/share-text";
 
@@ -56,7 +56,7 @@ export default async function Image({ params }: { params: Promise<{ season: stri
         <div style={{ display: "flex", marginTop: "auto", alignItems: "baseline", fontSize: 40 }}>
           {p ? (
             <>
-              <div style={{ display: "flex", color: GOLD, fontWeight: 700 }}>Win {formatMoney(p.payoutCents)}</div>
+              <div style={{ display: "flex", color: GOLD, fontWeight: 700 }}>Win {prizeText(p)}</div>
               <div style={{ display: "flex", color: MUTED, fontSize: 32, marginLeft: 28 }}>Pick before {formatLockShort(p.locksAt)}</div>
             </>
           ) : null}

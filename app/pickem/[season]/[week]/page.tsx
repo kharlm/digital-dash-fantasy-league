@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { formatEastern, formatMoney } from "@/lib/pickem/format";
+import { formatEastern, prizeText } from "@/lib/pickem/format";
 import { getPublicProp, parseWeekParams } from "@/lib/pickem/public";
 
 /**
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/pickem/[season]/[
   const p = await load(params);
   return {
     title: `Week ${p.week} Pick'em`,
-    description: `${p.question} · Win ${formatMoney(p.payoutCents)} · Locks ${formatEastern(p.locksAt)}`,
+    description: `${p.question} · Win ${prizeText(p)} · Locks ${formatEastern(p.locksAt)}`,
   };
 }
 
@@ -45,7 +45,7 @@ export default async function PublicPropPage({ params }: PageProps<"/pickem/[sea
         ))}
       </ul>
       <p className="mt-4 text-sm text-fg-muted">
-        Win {formatMoney(p.payoutCents)} toward next year&apos;s auction · {locked ? "Locked" : "Locks"}{" "}
+        Win {prizeText(p)} toward next year&apos;s auction · {locked ? "Locked" : "Locks"}{" "}
         {formatEastern(p.locksAt)}
       </p>
 

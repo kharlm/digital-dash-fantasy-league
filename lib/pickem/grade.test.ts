@@ -6,13 +6,13 @@ import { ledgerEntry, prop, vote } from "@/lib/db/schema";
 import { resetTestDb, seedManagers, type TestDb } from "@/test/db";
 
 import { CORRECTION_WINDOW_MS, gradeDueProps, gradeFromScores, gradeManually, recheckRecentResults } from "./grade";
-import { getRedraftPlayoffField, getRedraftScores } from "./matchups";
+import { getChampionshipFinal, getRedraftPlayoffField, getRedraftScores } from "./matchups";
 import { buildProp } from "./props";
 import { isNflWeekFinal } from "./schedule";
 
 vi.mock("@/lib/db", async () => ({ db: await (await import("@/test/db")).createTestDb() }));
 vi.mock("./schedule", () => ({ isNflWeekFinal: vi.fn() }));
-vi.mock("./matchups", () => ({ getRedraftScores: vi.fn(), getRedraftPlayoffField: vi.fn() }));
+vi.mock("./matchups", () => ({ getRedraftScores: vi.fn(), getRedraftPlayoffField: vi.fn(), getChampionshipFinal: vi.fn() }));
 
 const testDb = db as unknown as TestDb;
 const scores = (o: Record<number, number>) => new Map(Object.entries(o).map(([k, v]) => [Number(k), v]));
@@ -268,5 +268,64 @@ describe("a makes-the-playoffs prop", () => {
     const p = await playoffsProp();
     await gradeFromScores(p);
     expect(await recheckRecentResults()).toEqual({ corrections: [], errors: [] });
+  });
+});
+
+describe("a league champions prop", () => {
+  const CELMO = { rosterId: 2, teamName: "Celmo" };
+  const IKKIM = { rosterId: 4, teamName: "ikkim12" };
+  const final = (finalists: typeof NOBIE[], champion: number | null) => ({
+    finalists: finalists.map((t) => ({ ...t, ownerId: null })),
+    champion,
+  });
+
+  async function championsProp() {
+    const [p] = await db
+      .insert(prop)
+      .values({
+        season: 2026,
+        week: 16,
+        ...buildProp({ type: "champions", redraft: [NOBIE, BANDAID], dynasty: [CELMO, IKKIM], onePickCents: 200 }),
+        payoutCents: 500,
+        locksAt: YESTERDAY,
+      })
+      .returning();
+    return p;
+  }
+
+  const crown = (redraft: number | null, dynasty: number | null) =>
+    vi.mocked(getChampionshipFinal).mockImplementation(async (league) =>
+      league === "redraft" ? final([NOBIE, BANDAID], redraft) : final([CELMO, IKKIM], dynasty),
+    );
+
+  it("waits until both leagues have a champion", async () => {
+    crown(1, null);
+    const p = await championsProp();
+    await votes(p.id, { "s-kharl": "r1.d4" });
+    expect(await gradeFromScores(p)).toEqual({ status: "not-final" });
+    expect(await ledger()).toEqual([]);
+  });
+
+  it("pays $5 for both right, $2 for one, nothing for none", async () => {
+    crown(1, 4); // Nobie and ikkim12
+    const p = await championsProp();
+    await votes(p.id, { "s-kharl": "r1.d4", "s-matt": "r1.d2", "s-jesse": "r2.d2" });
+
+    expect(await gradeFromScores(p)).toMatchObject({ status: "graded", result: { winningOptions: ["r1.d4"] } });
+    expect(await ledger()).toEqual(["s-kharl 500 cap2027", "s-matt 200 cap2027"]);
+    const reasons = (await db.select().from(ledgerEntry)).map((r) => r.reason).sort();
+    expect(reasons).toEqual([
+      "Week 16 Pick'em — Redraft: Nobie · Dynasty: Celmo (1 of 2 right)",
+      "Week 16 Pick'em — Redraft: Nobie · Dynasty: ikkim12",
+    ]);
+  });
+
+  it("by hand: pick the pair that won both, and the tiers follow", async () => {
+    const p = await championsProp();
+    await votes(p.id, { "s-kharl": "r2.d4", "s-matt": "r1.d2" });
+
+    expect(await gradeManually(p, ["r1.d4", "r2.d4"])).toMatchObject({ status: "skipped" });
+    await gradeManually(p, ["r2.d4"], "Sleeper was down");
+    expect(await ledger()).toEqual(["s-kharl 500 cap2027"]);
   });
 });

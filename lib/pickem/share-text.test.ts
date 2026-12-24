@@ -6,7 +6,7 @@ const announcement = {
   week: 11,
   question: "DDFL total score — all 10 teams combined — Line: 1200.0",
   options: ["Over: more than 1200.0 points combined", "Under: fewer than 1200.0 points combined"],
-  payoutCents: 200,
+  prize: "$2",
   locksAt: new Date("2026-11-20T01:10:00Z"), // Thu 8:10 PM EST
   url: "https://digitaldashfl.com/pickem/2026/11",
 };
@@ -20,6 +20,7 @@ const recap: RecapFacts = {
   winners: ["Binh", "Kharl"],
   voters: 9,
   push: false,
+  tiered: false,
   pushReason: "it landed exactly on the line",
   topScorers: [
     { name: "Kharl", points: 167.16 },
@@ -71,4 +72,10 @@ describe("recap", () => {
     expect(recapText({ ...recap, push: true, winners: [] }, null)).toContain("all 9 voters get paid (+$2 each)");
     expect(recapText({ ...recap, winners: [] }, null)).toContain("Nobody of the 9 who voted got it right.");
   });
+});
+
+it("a tiered recap lists each winner's own amount, not one 'each'", () => {
+  const text = recapText({ ...recap, tiered: true, winners: ["Kharl +$5", "Matt +$2"] }, null);
+  expect(text).toContain("2 of 9 got paid: Kharl +$5, Matt +$2");
+  expect(text).not.toContain("each");
 });

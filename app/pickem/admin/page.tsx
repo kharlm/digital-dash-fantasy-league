@@ -9,8 +9,8 @@ import { SharePost } from "@/components/pickem/share-post";
 import { db } from "@/lib/db";
 import { prop, vote } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/dal";
-import { formatEastern, formatMoney, pushReason } from "@/lib/pickem/format";
-import { getRedraftMatchups, getRedraftTeams } from "@/lib/pickem/matchups";
+import { formatEastern, prizeText, pushReason } from "@/lib/pickem/format";
+import { getChampionshipFinal, getRedraftMatchups, getRedraftTeams } from "@/lib/pickem/matchups";
 import { getProjectedTotals, type ProjectedTotals } from "@/lib/pickem/projections";
 import { getPickemWeek } from "@/lib/pickem/schedule";
 
@@ -88,10 +88,12 @@ async function NewPropForm({
   firstKickoff: Date | null;
   simulated?: ProjectedTotals;
 }) {
-  const [matchups, teams, projected] = await Promise.all([
+  const [matchups, teams, projected, redraftFinal, dynastyFinal] = await Promise.all([
     getRedraftMatchups(week),
     getRedraftTeams(),
     simulated ?? getProjectedTotals(season, week),
+    getChampionshipFinal("redraft").catch(() => null),
+    getChampionshipFinal("dynasty").catch(() => null),
   ]);
   const defaultLock = firstKickoff ? new Date(firstKickoff.getTime() - LOCK_BEFORE_KICKOFF_MS) : null;
   const team = (rosterId: number, name: string) => {
@@ -109,6 +111,10 @@ async function NewPropForm({
       teams={[...teams.values()]
         .map((t) => team(t.rosterId, t.teamName))
         .sort((x, y) => x.name.localeCompare(y.name))}
+      finals={{
+        redraft: redraftFinal?.finalists.map((t) => t.teamName) ?? null,
+        dynasty: dynastyFinal?.finalists.map((t) => t.teamName) ?? null,
+      }}
       defaultLockIso={defaultLock?.toISOString() ?? null}
       projectionsProblem={
         projected.ok
@@ -135,7 +141,7 @@ async function ExistingProp({ prop: p }: { prop: typeof prop.$inferSelect }) {
       </ul>
       <dl className="grid grid-cols-2 gap-y-1 text-sm">
         <dt className="text-fg-muted">Payout</dt>
-        <dd className="text-fg">{formatMoney(p.payoutCents)}</dd>
+        <dd className="text-fg">{prizeText(p)}</dd>
         <dt className="text-fg-muted">{locked ? "Locked" : "Locks"}</dt>
         <dd className="text-fg">{formatEastern(p.locksAt)}</dd>
         <dt className="text-fg-muted">Votes</dt>
@@ -156,6 +162,8 @@ function Results({ prop: p }: { prop: typeof prop.$inferSelect }) {
       : `Winner: ${p.result?.winningOptions.map(label).join(" & ")}`
     : p.type === "makes_playoffs"
       ? "Grades automatically once Sleeper finishes scoring the regular season (checked daily at 7 AM ET)."
+      : p.type === "champions"
+        ? "Grades automatically once Sleeper crowns both champions (checked daily at 7 AM ET)."
       : "Grades automatically once every NFL game this week is final (checked daily at 7 AM ET).";
 
   return (

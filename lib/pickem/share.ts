@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { lanAddresses } from "@/lib/dev-lan";
 import { ledgerEntry, manager, prop, vote } from "@/lib/db/schema";
 
-import { pushReason } from "./format";
+import { formatMoney, prizeText, pushReason } from "./format";
 import { getCapTable } from "./ledger";
 import { getRedraftScores, getRedraftTeams } from "./matchups";
 import { leagueTotal, scoreOrder } from "./results";
@@ -33,7 +33,7 @@ export function announcementFacts(p: Prop): AnnouncementFacts {
     week: p.week,
     question: p.question,
     options: p.options.map((o) => o.label),
-    payoutCents: p.payoutCents,
+    prize: prizeText(p),
     locksAt: p.locksAt,
     url: propShareUrl(p),
   };
@@ -50,7 +50,7 @@ export async function recapFacts(p: Prop): Promise<RecapFacts> {
     getRedraftScores(p.week),
     db.select({ id: manager.sleeperUserId, name: manager.name }).from(manager),
     db
-      .select({ name: manager.name })
+      .select({ name: manager.name, cents: ledgerEntry.amountCents })
       .from(ledgerEntry)
       .innerJoin(manager, eq(ledgerEntry.managerId, manager.sleeperUserId))
       .where(eq(ledgerEntry.propId, p.id))
@@ -84,7 +84,8 @@ export async function recapFacts(p: Prop): Promise<RecapFacts> {
     outcome: result.push ? `Push: ${pushReason(p.type)}` : result.winningOptions.map(label).join(" & "),
     finalScore,
     payoutCents: p.payoutCents,
-    winners: paid.map((x) => x.name),
+    winners: paid.map((x) => (result.payouts ? `${x.name} +${formatMoney(x.cents)}` : x.name)),
+    tiered: Boolean(result.payouts),
     voters,
     push: result.push,
     pushReason: pushReason(p.type),

@@ -9,9 +9,9 @@ import { redraftTeamNames } from "@/lib/data/pickem-teams";
 import { db } from "@/lib/db";
 import { manager, prop, vote } from "@/lib/db/schema";
 import { requireManager } from "@/lib/dal";
-import { formatEastern, formatMoney, pushReason, upperFirst } from "@/lib/pickem/format";
+import { formatEastern, formatMoney, prizeText, pushReason, upperFirst } from "@/lib/pickem/format";
 import { getRedraftTeams } from "@/lib/pickem/matchups";
-import { leagueTotal, scoreOrder } from "@/lib/pickem/results";
+import { leagueTotal, payoutFor, scoreOrder } from "@/lib/pickem/results";
 import { getPickemWeek } from "@/lib/pickem/schedule";
 
 export const metadata: Metadata = {
@@ -153,7 +153,8 @@ async function CurrentProp({
   const voted = new Set(votes.map((v) => v.managerId));
   const result = p.status === "graded" ? p.result : null;
   const myVote = votes.find((v) => v.managerId === viewerManagerId)?.option ?? null;
-  const iWon = result && myVote !== null && (result.push || result.winningOptions.includes(myVote));
+  const myWinnings = result && myVote !== null ? payoutFor(p, result, myVote) : 0;
+  const iWon = myWinnings > 0;
   // Only needed for the "Final:" score line; a Sleeper hiccup just means
   // generic names there, never a broken page.
   const teamNames = result?.scores
@@ -172,7 +173,7 @@ async function CurrentProp({
       </div>
       <h2 className="mt-3 font-display text-xl font-semibold text-fg uppercase sm:text-2xl">{p.question}</h2>
       <p className="mt-1 text-sm text-fg-muted">
-        Win {formatMoney(p.payoutCents)} toward next year&apos;s auction
+        Win {prizeText(p)} toward next year&apos;s auction
       </p>
 
       {result ? (
@@ -183,7 +184,7 @@ async function CurrentProp({
         >
           <p className="font-semibold">
             {iWon
-              ? `You won ${formatMoney(p.payoutCents)} toward next year's auction!`
+              ? `You won ${formatMoney(myWinnings)} toward next year's auction!`
               : myVote
                 ? "Not this week."
                 : "You didn't vote on this one."}

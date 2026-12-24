@@ -44,7 +44,9 @@ export default async function RecapPage({ params }: PageProps<"/pickem/[season]/
       <p className="mt-1 text-sm text-fg-muted">
         {f.push
           ? `${upperFirst(f.pushReason)} — all ${f.voters} voters paid ${formatMoney(f.payoutCents)}.`
-          : f.winners.length
+          : f.winners.length && f.tiered
+            ? `${f.winners.length} of ${f.voters} got paid: ${f.winners.join(", ")}`
+            : f.winners.length
             ? `${f.winners.length} of ${f.voters} got it right (+${formatMoney(f.payoutCents)} each): ${f.winners.join(", ")}`
             : `Nobody of the ${f.voters} who voted got it right.`}
       </p>
